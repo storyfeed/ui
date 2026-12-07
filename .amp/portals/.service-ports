@@ -1,0 +1,6 @@
+{
+  "servicePorts": {
+    "bluecone-story": 30702,
+    "bluecone-preview": 31321
+  }
+}
