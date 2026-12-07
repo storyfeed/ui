@@ -61,7 +61,7 @@ function Divider({
                                 y2="0"
                             >
                                 <stop offset="0" className="[stop-color:var(--sf-rail,var(--border))]" />
-                                <stop offset="1" className="[stop-color:var(--sf-rail,var(--border))]" />
+                                <stop offset="1" className="[stop-color:var(--color-muted-foreground)]" />
                             </linearGradient>
                         </defs>
                         <rect

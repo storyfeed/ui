@@ -159,7 +159,7 @@ const gradientId = `sf-branch-${useId()}`;
                             <defs>
                                 <linearGradient :id="`${gradientId}-day-${dayIndex}`" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100%" y2="0">
                                     <stop offset="0" class="[stop-color:var(--sf-rail,var(--border))]" />
-                                    <stop offset="1" class="[stop-color:var(--sf-rail,var(--border))]" />
+                                    <stop offset="1" class="[stop-color:var(--color-muted-foreground)]" />
                                 </linearGradient>
                             </defs>
                             <rect x="0.5" y="0.5" width="200%" height="200%" rx="0.5em" class="fill-none stroke-1" :stroke="`url(#${gradientId}-day-${dayIndex})`" />
@@ -191,7 +191,7 @@ const gradientId = `sf-branch-${useId()}`;
                                 <defs>
                                     <linearGradient :id="`${gradientId}-item-${dayIndex}-${index}`" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100%" y2="0">
                                         <stop offset="0" class="[stop-color:var(--sf-rail,var(--border))]" />
-                                        <stop offset="1" class="[stop-color:var(--sf-rail,var(--border))]" />
+                                        <stop offset="1" class="[stop-color:var(--color-muted-foreground)]" />
                                     </linearGradient>
                                 </defs>
                                 <rect x="0.5" y="0.5" width="200%" height="200%" rx="0.5em" class="fill-none stroke-1" :stroke="`url(#${gradientId}-item-${dayIndex}-${index})`" />

@@ -657,7 +657,7 @@ it('ports the Vue kit: intent colours, rail token, entity weight, inline facts a
     expect(Blade::render('<x-storyfeed::glyph glyph="activity" intent="success" />'))
         ->toContain('data-sf-intent="success"', 'data-[sf-intent=success]:bg-emerald-100');
     expect(Blade::render('<x-storyfeed::divider label="Today" />'))
-        ->toContain('flex-1 bg-[var(--sf-rail,var(--border))]', 'class="[stop-color:var(--sf-rail,var(--border))]"')->not->toContain('bg-border"');
+        ->toContain('flex-1 bg-[var(--sf-rail,var(--border))]', 'class="[stop-color:var(--sf-rail,var(--border))]"', 'class="[stop-color:var(--color-muted-foreground)]"')->not->toContain('bg-border"');
 
     $entity = Entity::of(['type' => 'user', 'id' => '1', 'label' => 'Ada'], 'actor');
     expect(view('storyfeed::entity', compact('entity'))->render())->toContain('class="sf-entity text-foreground font-semibold">Ada');
