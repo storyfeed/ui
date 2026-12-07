@@ -63,6 +63,9 @@ invert and code needs a dark surface in both themes.
 - Provide `FEED_NOW` with a millisecond timestamp for deterministic SSR/static
   rendering. Otherwise the calendar ladder updates after mount. Dates keep
   machine-readable datetimes, absolute hover titles and the `#time` slot.
+- Provide `FEED_ICONS` with a map of glyph tokens to icon components, such as
+  `{ truck: Truck }`. It merges over the kit's own map (an app token with the
+  same name wins), so a re-copy with `--force` keeps your icons.
 - Provide `FEED_DATES` with `{ timeZone?, year? }`. `timeZone` (an IANA name
   such as `'America/Toronto'`) fixes day labels, timestamps and hover titles to
   one zone for every viewer; unset, each viewer's own zone is used. `year` is

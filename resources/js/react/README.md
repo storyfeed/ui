@@ -91,6 +91,8 @@ All provider names retain the Vue seams' meaning:
 - `FEED_NOW`: pins the clock to a millisecond timestamp after mount. Without it,
   relative labels refresh every second/minute/hour according to age; timers are
   cleaned up on unmount or clock/input changes.
+- `FEED_ICONS`: a map of glyph tokens to icon components, merged over the kit's
+  own; nested providers merge. A re-copy with `--force` keeps them.
 - `FEED_DATES`: `{ timeZone?, year? }`. `timeZone` (an IANA name such as
   `'America/Toronto'`) fixes day dividers, timestamps and hover labels to one
   zone for every viewer; unset, each viewer's own zone is used. `year` is

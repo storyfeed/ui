@@ -40,7 +40,8 @@ import {
     FerrisWheel,
     Film,
 } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
+import { FEED_ICONS } from './keys';
 import type { Component } from 'vue';
 
 const props = withDefaults(
@@ -110,8 +111,13 @@ const ICONS: Record<string, Component> = {
     film: Film,
 };
 
+const appIcons = inject(FEED_ICONS, {});
 const component = computed<Component>(
-    () => Object.hasOwn(ICONS, props.icon ?? '') ? ICONS[props.icon!] : Activity,
+    () => {
+        const icons = { ...ICONS, ...appIcons };
+
+        return Object.hasOwn(icons, props.icon ?? '') ? icons[props.icon!] : Activity;
+    },
 );
 
 /**
