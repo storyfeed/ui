@@ -124,7 +124,7 @@ async function beginTyping() {
     }
 
     const lr = l.getBoundingClientRect();
-    const dr = row.querySelector('.sf-icon')!.getBoundingClientRect();
+    const dr = row.querySelector('.sf-rail__disc > :first-child')!.getBoundingClientRect();
     const hr = row.querySelector('.sf-headline')!.getBoundingClientRect();
     typing.value = {
         icon: human ? icon : undefined,
@@ -167,10 +167,11 @@ function resolveTyping() {
             }),
         );
     } else {
-        const disc = row.querySelector<HTMLElement>('.sf-icon')!;
-        const badge = row.querySelector<HTMLElement>(
-            '.sf-rail__disc .sf-avatar--badge, .sf-rail__disc .sf-badge',
-        );
+        const disc = row.querySelector<HTMLElement>('.sf-rail__disc > :first-child')!;
+        // The face glides to wherever the row draws its actor: the disc itself on an actor-led row (payload `rail`), else the badge.
+        const badge = disc.classList.contains('sf-avatar')
+            ? disc
+            : row.querySelector<HTMLElement>('.sf-rail__disc .sf-avatar--badge, .sf-rail__disc .sf-badge');
         disc.animate(
             face
                 ? [

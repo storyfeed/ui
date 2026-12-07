@@ -1,7 +1,7 @@
 @props(['item', 'rail' => null, 'dense' => false, 'last' => false, 'renderers' => [], 'marker' => null])
 @php
     $faces = $item->isGroup() ? $item->actors()->take(2) : collect([$item->actor()])->filter();
-    $slots = \Storyfeed\Ui\Support\Rail::slots($rail, $faces->count(), $item->glyph() !== null, $dense);
+    $slots = \Storyfeed\Ui\Support\Rail::slots($rail, $faces->count(), $item->glyph() !== null, $dense, $item->toArray()['rail'] ?? null);
 @endphp
 {{--
     Several actors draw as a diagonal pair inside one disc's square (ui#25):

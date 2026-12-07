@@ -47,6 +47,11 @@ Glyph intent is preserved as `data-sf-intent`. A disc colours the intents
 `neutral` (foreground); any other intent stays uncoloured. Edit `FeedIcon.vue`
 to change the colours or map your app's own intents. The rail line takes
 `--sf-rail` (default: the `border` token).
+
+A row can lead with its own fact: when its payload carries `rail: 'actor'` or
+`rail: 'activity'` (core's `->rail()` on a verb), that fact takes the disc, and
+the feed's rail still decides whether a badge shows.
+
 Verbatim code has a `dark:` override because foreground/background tokens
 invert and code needs a dark surface in both themes.
 

@@ -298,3 +298,9 @@ Test the app's output, not the kit's: assert headline text, entity names or link
 ## FeedPlayer (Vue)
 
 `FeedPlayer.vue` plays a composed story one row at a time, for a homepage hero. Pass `frames` (frame k is the feed after k rows, newest first), `timeZone`, `system` (`{ id, label }`) and `components` (app bodies by name). The host's `@theme` defines `--animate-typing-in` and `--animate-typing-dot` with their keyframes; the Vue kit README has the block.
+
+## Per-row rail lead
+
+A row can lead with its own fact: when its payload carries `rail: 'actor'` or
+`rail: 'activity'` (core's `->rail()` on a verb), that fact takes the disc, and
+the feed's rail still decides whether a badge shows.

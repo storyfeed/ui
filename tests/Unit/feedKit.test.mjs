@@ -1696,3 +1696,16 @@ test('prose colours follow tokens a wrapper scopes, not the root aliases (ui#139
     assert.match(html, /\[--tw-prose-body:var\(--muted-foreground\)\]/);
     assert.doesNotMatch(html, /--tw-prose-[a-z-]+:var\(--color-/);
 });
+
+test('a row\'s own rail lead wins over the feed\'s rail and keeps its badge choice', async () => {
+    const row = (lead) => ({ kind: 'activity', id: 'c', verb: 'comment', published_at: null, headline_template: ':actor commented', glyph: 'activity', actor: entity, object: null, target: null, context: null, ...(lead ? { rail: lead } : {}) });
+    const disc = (html) => html.slice(html.indexOf('sf-rail__disc'), html.indexOf('sf-rail__disc') + 600);
+    const feedLed = await renderRaw('/resources/js/vue/FeedItem.vue', { item: row(null), rail: 'activity' });
+    assert.match(disc(feedLed), /^sf-rail__disc[^>]*>\s*<span[^>]*sf-icon/, 'the feed leads with the glyph');
+    const faceLed = await renderRaw('/resources/js/vue/FeedItem.vue', { item: row('actor'), rail: 'activity' });
+    assert.match(disc(faceLed), /^sf-rail__disc[^>]*>\s*<[^>]*sf-avatar /, 'the row leads with the face');
+    assert.match(faceLed, /"sf-icon-slot sf-badge /, 'a badged feed rail keeps the badge');
+    const bare = await renderRaw('/resources/js/vue/FeedItem.vue', { item: row('activity'), rail: 'actor-only' });
+    assert.match(disc(bare), /^sf-rail__disc[^>]*>\s*<span[^>]*sf-icon/);
+    assert.doesNotMatch(bare, /sf-icon-slot sf-badge |sf-avatar--badge/, 'a badge-less feed rail stays badge-less');
+});
