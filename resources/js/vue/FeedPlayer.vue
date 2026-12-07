@@ -63,9 +63,9 @@ function cycleSpeed() {
     schedule();
 }
 
-// A row's body lives on the entity it shows (object, target, result, or a group's first sample), not on the row itself.
+// A row's body lives on the entity it shows (object, target, result, location, or a group's first sample), not on the row itself.
 const hasBody = (row: any): boolean =>
-    [row?.object, row?.target, row?.result, row?.sample?.objects?.[0]].some(
+    [row?.object, row?.target, row?.result, row?.location, row?.sample?.objects?.[0]].some(
         (entity) => entity?.body?.length > 0,
     );
 const hold = () =>
@@ -467,12 +467,14 @@ const DOT =
                 <template v-if="typing">
                     <img
                         v-if="typing.icon"
+                        data-typing-face
                         class="typing-face absolute top-[var(--y)] left-[var(--x)] z-40 size-[var(--s)] origin-top-left animate-typing-in rounded-full object-cover motion-reduce:animate-none"
                         :src="typing.icon"
                         alt=""
                         :style="{ '--x': `${typing.disc.x}px`, '--y': `${typing.disc.y}px`, '--s': `${typing.disc.s}px` }"
                     />
                     <span
+                        data-typing-dots
                         class="typing-dots absolute top-[var(--y)] left-[var(--x)] z-40 inline-flex origin-left animate-typing-in gap-1 rounded-full bg-[color-mix(in_oklab,var(--foreground)_8%,transparent)] px-3 py-2 motion-reduce:animate-none"
                         role="status"
                         :aria-label="`${typing.label} is adding an update`"
