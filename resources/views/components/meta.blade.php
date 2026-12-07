@@ -39,6 +39,10 @@
         if (in_array($role, $used, true)) {
             continue;
         }
+        // A featured role whose body the row draws is already on the card.
+        if (($item->toArray()['featured'] ?? null) === $role && ! empty($item->toArray()[$role]['body'] ?? null)) {
+            continue;
+        }
         $entities = $item->entity($role) !== null ? collect([$item->entity($role)]) : $item->entities($role);
         if ($entities->isEmpty()) {
             continue;

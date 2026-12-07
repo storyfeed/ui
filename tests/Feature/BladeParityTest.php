@@ -682,3 +682,9 @@ it('ports the Vue kit: intent colours, rail token, entity weight, inline facts a
     expect(Blade::render('<x-storyfeed::body :body="$body" />', compact('body')))
         ->toContain('sf-excerpt-block m-0 min-w-0 max-w-144 rounded-lg', 'sf-excerpt__from mt-1.5 truncate text-xs text-muted-foreground">a/long/path.md');
 });
+
+it('keeps a featured role whose body the row draws off the meta line', function () {
+    $node = ['kind' => 'activity', 'id' => 'r', 'headline' => 'Roland is on the way', 'actor' => ['type' => 'user', 'id' => '1', 'label' => 'Roland'], 'location' => ['type' => 'visit', 'id' => '1', 'label' => '12 Main St', 'body' => [['$body' => 'Storyfeed/Body/Prose', 'content' => '12 Main St']]], 'featured' => 'location'];
+    expect(Blade::render('<x-storyfeed::meta :item="$item" />', ['item' => $node]))->not->toContain('12 Main St');
+    expect(Blade::render('<x-storyfeed::meta :item="$item" />', ['item' => [...$node, 'featured' => 'object']]))->toContain('12 Main St');
+});

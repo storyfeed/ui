@@ -1709,3 +1709,12 @@ test('a row\'s own rail lead wins over the feed\'s rail and keeps its badge choi
     assert.match(disc(bare), /^sf-rail__disc[^>]*>\s*<span[^>]*sf-icon/);
     assert.doesNotMatch(bare, /sf-icon-slot sf-badge |sf-avatar--badge/, 'a badge-less feed rail stays badge-less');
 });
+
+test('a featured role whose body the row draws stays off the meta line', async () => {
+    const { leftoverRoles } = await server.ssrLoadModule('/resources/js/shared/meta.ts');
+    const visit = { type: 'visit', id: '1', label: '12 Main St', body: [{ $body: 'Storyfeed/Body/Prose', content: '12 Main St' }] };
+    const node = { kind: 'activity', id: 'r', headline_template: ':actor is on the way', actor: entity, location: visit, featured: 'location' };
+    assert.deepEqual(leftoverRoles(node, [node.headline_template]).map((r) => r.role), []);
+    assert.deepEqual(leftoverRoles({ ...node, featured: 'object' }, [node.headline_template]).map((r) => r.role), ['location']);
+    assert.deepEqual(leftoverRoles({ ...node, location: { ...visit, body: null } }, [node.headline_template]).map((r) => r.role), ['location'], 'no card, so the meta line keeps it');
+});
