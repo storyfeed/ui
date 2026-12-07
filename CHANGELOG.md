@@ -7,6 +7,18 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 - Vue: `EntityLink.vue`, `FeedGroup.vue`, `FeedHeadline.vue`, `FeedItem.vue`, `FeedMeta.vue`, `FeedStream.vue`, `body/CallToAction.vue`, `body/FileAttachment.vue`, `body/ItemList.vue`, `body/MediaObject.vue`, `body/Table.vue`, `body/index.ts`, `inlineCode.ts`, `slots.ts`, `useRelativeTime.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 - React: `EntityLink.tsx`, `FeedGroup.tsx`, `index.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 
+## v0.18.4 - 2026-12-07
+
+### Fixed
+
+- An inline fact with no value shows its placeholder instead of "null" or a blank, in all three kits.
+- FeedPlayer reveals a row left hidden when playback pauses, scrolls or changes speed mid-arrival, and its shortcuts leave controls and text fields alone.
+
+### Copied files changed
+
+- Vue: `FeedPlayer.vue`, `body/KeyValue.vue`
+- React: `body/index.tsx`
+
 ## v0.18.3 - 2026-12-07
 
 ### Added

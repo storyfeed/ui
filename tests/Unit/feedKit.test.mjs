@@ -1728,3 +1728,9 @@ test('FEED_ICONS adds app icons by token over the kit map', async () => {
     assert.doesNotMatch(await draw({}, 'truck'), /data-app-icon/);
     assert.match(await draw({ send: Truck }, 'send'), /data-app-icon/, 'an app icon replaces a kit token');
 });
+
+test('an inline fact with no value shows its placeholder, never "null"', async () => {
+    const html = await renderRaw('/resources/js/vue/body/KeyValue.vue', { payload: { $meta: { layout: 'inline' }, items: [{ key: 'Table', value: null, placeholder: 'not seated' }, { key: 'Party', value: '4' }] } });
+    assert.match(html, /not seated/);
+    assert.doesNotMatch(html, />null</);
+});

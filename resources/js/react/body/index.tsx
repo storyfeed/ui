@@ -340,7 +340,7 @@ export function KeyValue({ payload }: BodyProps) {
                     {rows.map((row: any, index: number) => (
                         <li key={row.key} data-sf-key={row.key} className={`relative max-w-full pl-4 before:absolute before:left-1.5 before:text-muted-foreground/60 before:content-['·'] ${clamp.includes(row.key) ? 'min-w-0 shrink truncate' : 'flex-none whitespace-nowrap'} ${row.key === strong ? 'font-semibold text-foreground' : index === 0 ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>
                             {!String(row.value).startsWith(row.key + ' ') && <span className="sr-only">{row.key}: </span>}
-                            {text(row.value)}
+                            {row.value === null || row.value === '' ? row.placeholder : text(row.value)}
                         </li>
                     ))}
                 </ul></div>

@@ -688,3 +688,8 @@ it('keeps a featured role whose body the row draws off the meta line', function 
     expect(Blade::render('<x-storyfeed::meta :item="$item" />', ['item' => $node]))->not->toContain('12 Main St');
     expect(Blade::render('<x-storyfeed::meta :item="$item" />', ['item' => [...$node, 'featured' => 'object']]))->toContain('12 Main St');
 });
+
+it('shows an inline fact placeholder for a missing value', function () {
+    $body = ['$body' => 'Storyfeed/Body/KeyValue', '$v' => 2, '$meta' => ['layout' => 'inline'], 'items' => [['key' => 'Table', 'value' => null, 'placeholder' => 'not seated'], ['key' => 'Party', 'value' => '4']]];
+    expect(Blade::render('<x-storyfeed::body.key-value :body="$body" />', compact('body')))->toContain('not seated');
+});

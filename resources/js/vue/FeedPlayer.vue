@@ -244,6 +244,11 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 function schedule() {
     clearTimeout(timer);
 
+    // A pause, scroll or speed change mid-anticipation drops the resolve callback, so reveal the pending row now.
+    if (hidden.length) {
+        cancelTyping();
+    }
+
     if (!playing.value) {
         return;
     }
@@ -297,6 +302,11 @@ function go(n: number) {
 function onKey(e: KeyboardEvent) {
     // Inside the feed window the keys scroll it, as in any scroller; the player keys work everywhere else.
     if (feed.value?.contains(e.target as Node)) {
+        return;
+    }
+
+    // Controls, text fields and anything editable keep their own keys.
+    if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select, button, [contenteditable]:not([contenteditable="false"])')) {
         return;
     }
 

@@ -1622,3 +1622,9 @@ test('FEED_ICONS adds app icons by token over the kit map', () => {
     assert.match(draw({ truck: Truck }), /data-app-icon="truck"/);
     assert.doesNotMatch(draw({}), /data-app-icon/);
 });
+
+test('an inline fact with no value shows its placeholder, never "null"', () => {
+    const html = renderToString(h(kit.FeedItem, { item: { kind: 'activity', id: 'p', verb: 'seat', published_at: null, headline: 'Seated', actor: null, object: { type: 'party', id: '1', label: 'Party', body: [{ $body: 'Storyfeed/Body/KeyValue', $v: 2, $meta: { layout: 'inline' }, items: [{ key: 'Table', value: null, placeholder: 'not seated' }, { key: 'Party', value: '4' }] }] }, featured: 'object', target: null, context: null } }));
+    assert.match(html, /not seated/);
+    assert.doesNotMatch(html, />null</);
+});
