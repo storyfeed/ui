@@ -1231,7 +1231,7 @@ test('a strip tile shows the picture its member\'s row draws, whichever role tha
 test('an anonymous actor draws as an actor, muted and never italic; an unlabelled entity stays a placeholder', () => {
     const someone = raw('EntityLink', { entity: null, fallback: 'Someone' });
     assert.match(someone, /class="[^"]*sf-entity--anonymous[^"]*"/);
-    assert.match(someone, /class="[^"]*font-medium[^"]*text-muted-foreground[^"]*">Someone/);
+    assert.match(someone, /class="[^"]*font-semibold[^"]*text-muted-foreground[^"]*">Someone/);
     assert.doesNotMatch(someone, /italic/);
     assert.match(raw('EntityLink', { entity: { type: 'order', id: '9', label: null } }), /sf-entity--unknown italic/);
 });
@@ -1584,4 +1584,25 @@ test('resolvePage gives :items apps resolved nodes, and appendPage takes them (u
     const grace = { ...ada, id: '2', entity_ref: 'e2', label: 'Grace Hopper', link: { href: '/grace' } };
     const more = kit.appendPage(items, { data: [entityNode({ type: 'user', id: '2', entity_ref: 'e2' }, 'older')], next_cursor: null, entities: { e2: grace } });
     assert.deepEqual(kit.resolvePage(more).map((node) => node.actor.label), ['Ada Lovelace', 'Grace Hopper']);
+});
+
+test('ports the Vue kit: intent colours, new icons, rail token, entity weight, inline facts and the excerpt well', () => {
+    const success = raw('FeedIcon', { icon: 'briefcase', intent: 'success' });
+    assert.match(success, /data-sf-intent="success"/);
+    assert.match(success, /data-\[sf-intent=success\]:bg-emerald-100/);
+    for (const icon of ['briefcase', 'camera', 'circle-dot-dashed', 'hammer', 'calendar-clock', 'send', 'inbox']) {
+        assert.match(raw('FeedIcon', { icon }), new RegExp(`lucide-${icon}`), icon);
+    }
+    assert.match(raw('FeedStream', { items: [activity], nextCursor: 'next' }), /bg-\[var\(--sf-rail,var\(--border\)\)\]/);
+    assert.doesNotMatch(raw('FeedStream', { items: [activity], nextCursor: 'next' }), /bg-border"/);
+    assert.match(raw('EntityLink', { entity: { type: 'user', id: '1', label: 'Ada' } }), /class="sf-entity font-semibold/);
+    const inline = renderToString(h(bodies.KeyValue, { payload: { $meta: { layout: 'inline', clamp: ['Job'], strong: 'Job' }, items: [{ key: 'Invoice', value: 'Invoice INV-0042' }, { key: 'Job', value: '#441' }] } }));
+    assert.match(inline, /sf-facts--inline/);
+    assert.equal(inline.match(/Invoice/g).length, 2, 'the key reads once, inside the value');
+    assert.doesNotMatch(inline, /Invoice: /);
+    assert.match(inline, /data-sf-key="Job" class="[^"]*min-w-0 shrink truncate font-semibold text-foreground"><span class="sr-only">Job<!-- -->: <\/span>#441/);
+    assert.match(inline, /data-sf-key="Invoice" class="[^"]*flex-none whitespace-nowrap font-medium text-foreground"/);
+    const excerpt = renderToString(h(bodies.Excerpt, { payload: { text: 'Hi', from: 'a/long/path.md' } }));
+    assert.match(excerpt, /sf-excerpt-block m-0 min-w-0 max-w-144 rounded-lg/);
+    assert.match(excerpt, /sf-excerpt__from mt-1\.5 truncate[^>]*>a\/long\/path.md/);
 });

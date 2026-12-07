@@ -42,8 +42,11 @@ the next release. Otherwise the source palette and stable `type:id` hash
 distinguish identities. A declared colour gets black or white text, whichever
 contrasts more; other live avatars keep white text. Tombstones use `bg-muted` and never apply their
 former colour or icon. Primary tokens are a fallback if no colour is derived.
-Glyph intent is preserved as `data-sf-intent`, with no built-in intent vocabulary
-or colour map. Edit `FeedIcon.vue` to map your app's intents to token utilities.
+Glyph intent is preserved as `data-sf-intent`. A disc colours the intents
+`info` (sky), `success` (emerald), `warning` (amber), `danger` (red) and
+`neutral` (foreground); any other intent stays uncoloured. Edit `FeedIcon.vue`
+to change the colours or map your app's own intents. The rail line takes
+`--sf-rail` (default: the `border` token).
 Verbatim code has a `dark:` override because foreground/background tokens
 invert and code needs a dark surface in both themes.
 
@@ -55,6 +58,11 @@ invert and code needs a dark surface in both themes.
 - Provide `FEED_NOW` with a millisecond timestamp for deterministic SSR/static
   rendering. Otherwise the calendar ladder updates after mount. Dates keep
   machine-readable datetimes, absolute hover titles and the `#time` slot.
+- Provide `FEED_DATES` with `{ timeZone?, year? }`. `timeZone` (an IANA name
+  such as `'America/Toronto'`) fixes day labels, timestamps and hover titles to
+  one zone for every viewer; unset, each viewer's own zone is used. `year` is
+  `'auto'` (the default: shown only outside the current year), `'always'` or
+  `'never'`.
 - Install `feedBodies({ 'Acme/Shipment': Shipment })` from `body/index.ts` with
   `app.use()`, or provide `FEED_BODIES` from `keys.ts`, to draw app body types
   by their exact type. Each install merges. A renderer receives `payload`,
@@ -200,3 +208,33 @@ selects its initial group state (null opens static groups). Collapsed members
 stay in the HTML with `hidden print:block`, so print needs no JavaScript.
 `:media-objects="false"` leaves MediaObject bodies out of rows, groups and
 expanded members, with no `.sf-media-object` markup.
+
+## FeedPlayer
+
+`FeedPlayer.vue` plays a composed story, such as a homepage hero: `frames` is a
+list of feeds where frame k is the feed after k rows, newest first. It shows
+one row at a time in a scrollable window, with play, step, speed (0.5×, 1×,
+2×, 4×) and a scrubber below. Scrolling the window pauses playback.
+
+Props: `frames`, `autoplay` (true), `start` (1), `lineMs` (2400), `bodyMs`
+(3600) and `endHoldMs` (5000) at 1×, `overlay` (false: true lays the feed over
+a photo with the controls as a glass bar along the foot), `arrival` (`'chat'`:
+the actor's face and typing dots hold a beat, then morph into the row;
+`'calm'`: the row appears), `components` (provided as `FEED_COMPONENTS`),
+`timeZone` (provided as `FEED_DATES` with `year: 'never'`, so the story never
+looks dated) and `system` (`{ id, label }`: the product as an actor, whose disc
+waits dimmed instead of typing). Reduced motion uses a crossfade.
+
+The typing animation reads two tokens from the host's `@theme`:
+
+```css
+@theme {
+    --animate-typing-in: typing-in 0.2s ease-out;
+    --animate-typing-dot: typing-dot 1s infinite ease-in-out;
+    @keyframes typing-in { from { opacity: 0; } }
+    @keyframes typing-dot {
+        0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+        30% { opacity: 1; transform: translateY(-3px); }
+    }
+}
+```

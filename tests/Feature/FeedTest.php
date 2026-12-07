@@ -70,7 +70,7 @@ it('draws an anonymous actor as an actor, muted, never italic', function () {
 
     // A core before storyfeed/storyfeed#98 draws a single row's empty role itself; the group headline is the kit's own.
     foreach (method_exists(Entity::class, 'isAbsent') ? [$single, $group] : [$group] as $html) {
-        expect($html)->toContain('<span data-sf-subject class="sf-entity sf-entity--anonymous font-medium text-muted-foreground">Someone</span>')
+        expect($html)->toContain('<span data-sf-subject class="sf-entity sf-entity--anonymous font-semibold text-muted-foreground">Someone</span>')
             ->not->toMatch('/<span[^>]*italic[^>]*>Someone</');
     }
 });

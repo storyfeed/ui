@@ -1,5 +1,5 @@
 {{-- Only roles used by the reading actually drawn are consumed. Context stays off this line. --}}
-@props(['item', 'headline' => null, 'timezone' => null, 'timeRenderer' => null])
+@props(['item', 'headline' => null, 'timezone' => null, 'year' => 'auto', 'timeRenderer' => null])
 @php
     $item = \Storyfeed\Support\FeedItem::of($item);
     $timeHtml = trim((string) $slot) !== '' ? (string) $slot : ($timeRenderer ? (string) $timeRenderer($item) : '');
@@ -54,7 +54,7 @@
 @if ($hasTime || $details)
     <div {{ $attributes->class('sf-meta mt-0.5 text-sm leading-[1.5] text-muted-foreground [overflow-wrap:anywhere] [&_.sf-entity]:text-inherit [&_.sf-entity]:font-normal') }}>
         @if (trim($timeHtml) !== ''){!! $timeHtml !!}
-        @elseif ($hasTime)<x-storyfeed::time :at="$item->publishedAt()" :timezone="$timezone" />
+        @elseif ($hasTime)<x-storyfeed::time :at="$item->publishedAt()" :timezone="$timezone" :year="$year" />
         @endif
         @foreach ($details as $detail)
             @if ($hasTime || ! $loop->first) · @endif{!! $detail !!}

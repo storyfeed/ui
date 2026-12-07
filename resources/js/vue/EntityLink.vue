@@ -54,14 +54,14 @@ const label = computed(() => {
         v-if="link"
         v-bind="linkProps(link, linkComponent)"
         :data-sf-subject="subject ? '' : undefined"
-        class="sf-entity font-medium text-foreground no-underline underline-offset-2 hover:underline"
+        class="sf-entity font-semibold text-foreground no-underline underline-offset-2 hover:underline"
     >
         {{ label }}
     </component>
     <span
         v-else
         :data-sf-subject="subject ? '' : undefined"
-        class="sf-entity font-medium text-foreground no-underline underline-offset-2 hover:underline"
+        class="sf-entity font-semibold text-foreground no-underline underline-offset-2 hover:underline"
         :class="{
             'sf-entity--tombstone text-muted-foreground font-normal': tombstone,
             'sf-entity--anonymous text-muted-foreground': !entity && fallback,

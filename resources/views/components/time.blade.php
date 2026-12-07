@@ -1,5 +1,5 @@
 {{-- When it happened: relative today, then calendar dates, with the full time on hover. --}}
-@props(['at', 'timezone' => null, 'label' => null, 'title' => null])
+@props(['at', 'timezone' => null, 'year' => 'auto', 'label' => null, 'title' => null])
 @if ($at)
     @php
         $at = $timezone ? $at->timezone($timezone) : $at;
@@ -13,8 +13,8 @@
         $label ??= match (true) {
             $at->isSameDay($today) => $relative,
             $at->isSameDay($today->copy()->subDay()) => __('storyfeed-ui::meta.yesterday', ['time' => $at->isoFormat('LT')]),
-            $at->year === $today->year => $at->isoFormat('ddd D MMM, LT'),
-            default => $at->isoFormat('D MMM YYYY, LT'),
+            $year === 'always' || ($year === 'auto' && $at->year !== $today->year) => $at->isoFormat('D MMM YYYY, LT'),
+            default => $at->isoFormat('ddd D MMM, LT'),
         };
     @endphp
     <time datetime="{{ $at->toAtomString() }}" title="{{ $title ?? $at->isoFormat('dddd, D MMMM YYYY, LTS') }}" {{ $attributes->class('sf-time text-sm text-muted-foreground') }}>{{ $label }}</time>

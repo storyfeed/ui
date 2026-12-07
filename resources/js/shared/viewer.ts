@@ -20,7 +20,7 @@ export function isViewer(viewer: FeedViewer | null | undefined, entity: FeedEnti
 }
 
 /** The viewer is an actor like any named one: drawn with the actor's weight and colour, unlinked. */
-export const VIEWER_CLASSES = 'sf-entity sf-entity--viewer font-medium text-foreground';
+export const VIEWER_CLASSES = 'sf-entity sf-entity--viewer font-semibold text-foreground';
 
 /** "You" when the sentence starts with the viewer, "you" anywhere else. */
 export const you = (first: boolean): string => (first ? 'You' : 'you');

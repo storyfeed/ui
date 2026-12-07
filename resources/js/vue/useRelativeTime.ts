@@ -1,7 +1,7 @@
 import { feedDays, refreshDelay } from '../shared/days';
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Ref } from 'vue';
-import { FEED_NOW } from './keys';
+import { FEED_DATES, FEED_NOW } from './keys';
 import { formatTimestamp } from '../shared/timestamp';
 
 /**
@@ -24,6 +24,7 @@ export { FEED_NOW };
  */
 export function useRelativeTime(iso: Ref<string | null>) {
     const pinned = inject<number | null>(FEED_NOW, null);
+    const dates = inject(FEED_DATES, {});
     const now = ref(pinned ?? Date.now());
     let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -53,7 +54,7 @@ export function useRelativeTime(iso: Ref<string | null>) {
     });
 
     const label = computed(() =>
-        iso.value === null ? '' : formatTimestamp(iso.value, now.value),
+        iso.value === null ? '' : formatTimestamp(iso.value, now.value, undefined, dates),
     );
 
     const full = computed<string>(() =>
@@ -62,6 +63,7 @@ export function useRelativeTime(iso: Ref<string | null>) {
             : new Date(iso.value).toLocaleString(undefined, {
                   dateStyle: 'medium',
                   timeStyle: 'short',
+                  timeZone: dates.timeZone,
               }),
     );
 
@@ -76,6 +78,7 @@ export interface FeedDay {
 
 export function useFeedDays<T extends { published_at: string | null }>(items: Ref<T[]>) {
     const pinned = inject<number | null>(FEED_NOW, null);
+    const dates = inject(FEED_DATES, {});
 
-    return computed(() => feedDays(items.value, pinned));
+    return computed(() => feedDays(items.value, pinned, dates));
 }
