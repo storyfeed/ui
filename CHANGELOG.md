@@ -14,7 +14,9 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 - FeedPlayer holds a row whose body sits on its location for `bodyMs`, like object, target and result bodies.
 - FeedPlayer's typing face and dots carry `data-typing-face` and `data-typing-dots`, so app tests needn't pin class names.
 
-**Copied files changed:** Vue: `FeedPlayer.vue`
+### Copied files changed
+
+- Vue: `FeedPlayer.vue`
 
 ## v0.18.4 - 2026-12-07
 
