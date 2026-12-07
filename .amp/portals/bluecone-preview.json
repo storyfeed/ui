@@ -1,0 +1,12 @@
+{
+	"links": [
+		{
+			"label": "bluecone-preview",
+			"url": "https://t-03h9i6uiptfyyj5v3bgk6t4lp-p29313.onamp.dev/"
+		}
+	],
+	"amp": {
+		"owner": "amp-orb-service",
+		"service": "bluecone-preview"
+	}
+}
