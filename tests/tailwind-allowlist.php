@@ -11,6 +11,20 @@ return json_decode(<<<'JSON'
             "kind": "genuine"
         }
     ],
+    "resources/js/vue/FeedPlayer.vue": [
+        {
+            "pattern": ":style=\"{ '--x': `${typing.disc.x}px`, '--y': `${typing.disc.y}px`, '--s': `${typing.disc.s}px` }\"",
+            "reason": "The typing face sits on the next row's disc, measured from the DOM at runtime.",
+            "count": 1,
+            "kind": "genuine"
+        },
+        {
+            "pattern": ":style=\"{ '--x': `${typing.head.x}px`, '--y': `${typing.head.y}px` }\"",
+            "reason": "The typing dots sit where the next row's headline lands, measured from the DOM at runtime.",
+            "count": 1,
+            "kind": "genuine"
+        }
+    ],
     "resources/js/vue/FeedItem.vue": [
         {
             "pattern": "...(frame.style ? { style: frame.style } : {}),",

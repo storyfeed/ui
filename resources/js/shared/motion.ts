@@ -176,18 +176,31 @@ export function arrivals(before: readonly string[], after: readonly string[]): M
  * "N new" pill instead of moving the rows being read.
  */
 export function awayFromTop(feed: Element | null | undefined): boolean {
-    if (!feed) {return false;}
+    if (!(feed instanceof HTMLElement)) {return false;}
 
-    let top = 0;
+    // The nearest scrolling ancestor is the scroller even before its content overflows (ui#138): a short feed in a
+    // fixed-height window is at its own top, however far the page is scrolled.
+    let scroller: HTMLElement | null = null;
 
     for (let parent = feed.parentElement; parent; parent = parent.parentElement) {
-        if (/auto|scroll|overlay/.test(getComputedStyle(parent).overflowY) && parent.scrollHeight > parent.clientHeight) {
-            top = parent.getBoundingClientRect().top;
+        if (/auto|scroll|overlay/.test(getComputedStyle(parent).overflowY)) {
+            scroller = parent;
             break;
         }
     }
 
-    return feed.getBoundingClientRect().top < top - 1;
+    // Layout offsets, not rects: a row easing in translates the feed, and that is not the reader scrolling away (ui#138).
+    let top = 0;
+    let node: HTMLElement | null = feed;
+
+    while (node && node !== scroller && !(scroller && !scroller.contains(node))) {
+        top += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+    }
+
+    if (scroller && node !== scroller) {top -= scroller.offsetTop;}
+
+    return (scroller ? scroller.scrollTop : window.scrollY) > top + 1;
 }
 
 // What each headline number last read, so an update can tell which changed.

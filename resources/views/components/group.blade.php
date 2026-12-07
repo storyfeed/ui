@@ -1,4 +1,4 @@
-@props(['group', 'last' => false, 'rail' => null, 'childRail' => null, 'interactive' => true, 'collapsed' => null, 'mediaObjects' => true, 'timezone' => null, 'renderers' => [], 'removed' => null, 'mediaTiles' => null, 'mediaOverflow' => 0])
+@props(['group', 'last' => false, 'rail' => null, 'childRail' => null, 'interactive' => true, 'collapsed' => null, 'mediaObjects' => true, 'timezone' => null, 'year' => 'auto', 'renderers' => [], 'removed' => null, 'mediaTiles' => null, 'mediaOverflow' => 0])
 @php
     $group = \Storyfeed\Support\FeedItem::of($group);
     $removed ??= isset($renderers['removed']) ? $renderers['removed']($group) : null;
@@ -34,7 +34,7 @@
 @elseif (trim($head) !== '')
         <div class="sf-head flex items-baseline gap-3">{!! $head !!}</div>
 @endif
-        <x-storyfeed::meta :item="$group" :headline="$reading" :timezone="$timezone" :time-renderer="$renderers['time'] ?? null">{{ $time ?? '' }}</x-storyfeed::meta>
+        <x-storyfeed::meta :item="$group" :headline="$reading" :timezone="$timezone" :year="$year" :time-renderer="$renderers['time'] ?? null">{{ $time ?? '' }}</x-storyfeed::meta>
 @if ($removed)<p class="sf-removed mt-1 text-sm text-muted-foreground">{{ $removed }}</p>
 @endif
 @if (isset($renderers['body'])){!! $renderers['body']($group) !!}
@@ -55,7 +55,7 @@
             @endif
                 <div id="{{ $membersId }}" data-sf-children @class(['sf-children mt-3', 'hidden print:block' => ! $togglable && ! $open])>
                     @foreach ($children as $child)
-                        <x-storyfeed::activity :activity="$child" dense :media-objects="$mediaObjects" :rail="$childRail ?? $rail" :last="$loop->last && $hidden === 0" :timezone="$timezone" :renderers="$renderers" />
+                        <x-storyfeed::activity :activity="$child" dense :media-objects="$mediaObjects" :rail="$childRail ?? $rail" :last="$loop->last && $hidden === 0" :timezone="$timezone" :year="$year" :renderers="$renderers" />
                     @endforeach
                     @if ($hidden > 0)
                         <p class="sf-overflow pl-[calc(var(--sf-gutter-v)+var(--sf-gap-v))] text-sm leading-[1.6] text-muted-foreground">{{ __('…and :count more not shown', ['count' => $hidden]) }}</p>

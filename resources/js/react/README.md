@@ -91,6 +91,10 @@ All provider names retain the Vue seams' meaning:
 - `FEED_NOW`: pins the clock to a millisecond timestamp after mount. Without it,
   relative labels refresh every second/minute/hour according to age; timers are
   cleaned up on unmount or clock/input changes.
+- `FEED_DATES`: `{ timeZone?, year? }`. `timeZone` (an IANA name such as
+  `'America/Toronto'`) fixes day dividers, timestamps and hover labels to one
+  zone for every viewer; unset, each viewer's own zone is used. `year` is
+  `'auto'` (default: shown only outside the current year), `'always'` or `'never'`.
 - `headlineText`: `(text: string) => ReactNode`, drawing a headline's own
   words: template text and the pre-rendered `headline` fallback, never entity
   names, lists, counts or "You". Without it, text renders escaped as before.

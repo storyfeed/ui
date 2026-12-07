@@ -62,5 +62,5 @@ it('draws the viewer as an actor: weight and colour, no link', function () {
     Storyfeed::activity('place', Order::create(['number' => '3']))->by($this->dana)->publish();
 
     expect(Blade::render('<x-storyfeed::feed :page="$page" viewer="user:1" />', ['page' => Storyfeed::feed()->get()]))
-        ->toContain('<span data-sf-subject class="sf-entity sf-entity--viewer font-medium text-foreground">You</span> placed');
+        ->toContain('<span data-sf-subject class="sf-entity sf-entity--viewer font-semibold text-foreground">You</span> placed');
 });

@@ -5,12 +5,25 @@
 @props(['body', 'entity' => null])
 
 @php
+    $meta = is_array($body['$meta'] ?? null) ? $body['$meta'] : [];
     $disclosure = is_string($body['disclosure'] ?? null) && trim($body['disclosure']) !== '' ? $body['disclosure'] : null;
     $body = \Storyfeed\Body\KeyValue::upgrade($body, is_int($body['$v'] ?? null) ? $body['$v'] : 1);
     $rows = collect($body['items'] ?? [])->filter(fn ($row) => is_array($row) && isset($row['key'])
         && (! (($row['value'] ?? null) === null || ($row['value'] ?? null) === '') || ($row['placeholder'] ?? null) !== null));
 @endphp
-@if ($rows->isNotEmpty())
+@if ($rows->isNotEmpty() && ($meta['layout'] ?? null) === 'inline')
+    {{-- $meta.layout 'inline' draws the values as one chip, labels sr-only; $meta.strong names the key to emphasise (default: the first). --}}
+    @php($strong = $meta['strong'] ?? $rows->first()['key'])
+    <div {{ $attributes->class('sf-facts sf-facts--inline block w-full max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5] tabular-nums') }}>
+        <div class="overflow-hidden"><ul class="m-0 -ml-4 flex list-none flex-wrap items-baseline gap-y-0.5 p-0">
+@foreach ($rows->values() as $index => $row)
+            @php($value = $row['value'] ?? null)
+            @php($text = is_bool($value) ? ($value ? __('Yes') : __('No')) : (string) $value)
+            <li data-sf-key="{{ $row['key'] }}" @class(["relative max-w-full pl-4 before:absolute before:left-1.5 before:text-muted-foreground/60 before:content-['·']", 'min-w-0 shrink truncate' => in_array($row['key'], (array) ($meta['clamp'] ?? []), true), 'flex-none whitespace-nowrap' => ! in_array($row['key'], (array) ($meta['clamp'] ?? []), true), 'font-semibold text-foreground' => $row['key'] === $strong, 'font-medium text-foreground' => $row['key'] !== $strong && $index === 0, 'text-muted-foreground' => $row['key'] !== $strong && $index !== 0])>@if (! str_starts_with((string) (is_bool($value) ? '' : $value), $row['key'].' '))<span class="sr-only">{{ $row['key'] }}: </span>@endif{{ $text }}</li>
+@endforeach
+        </ul></div>
+    </div>
+@elseif ($rows->isNotEmpty())
     <{{ $disclosure !== null ? 'details' : 'figure' }} {{ $attributes->class('sf-facts @container/facts m-0 flex max-w-128 flex-col rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5]') }}>
 @if ($disclosure !== null)
         <summary class="cursor-pointer rounded-sm py-1 font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ $disclosure }}</summary>

@@ -289,7 +289,7 @@ these. For another Tailwind v4 app, add this minimal theme to `app.css` after
     --foreground: #1f2933;
     --card: #fafafa;
     --muted: #f6f6f7;
-    --muted-foreground: #6b7785;
+    --muted-foreground: #5f6b78;
     --primary: #1f2933;
     --primary-foreground: #fff;
     --border: #e2e5e9;
@@ -447,6 +447,8 @@ Day dividers are on by default; `:grouped="false"` hides them. Per-item
 Both draw as a branch: a curve off the rail into the label.
 `divider-style="dot"` draws a dot on the rail instead, for either. `timezone` controls the display
 zone for days, the timestamp ladder, its absolute hover title and time ranges.
+`year` is `auto` (the default: shown only outside the current year, on day labels and
+timestamps alike), `always` or `never`; Vue and React take both as `FEED_DATES`.
 Timestamps are rendered on the server; the host owns any live refresh.
 
 An activity recorded with a time range (`->startsAt()` / `->endsAt()`, core

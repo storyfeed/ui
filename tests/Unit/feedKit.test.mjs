@@ -1206,7 +1206,7 @@ test('a strip tile shows the picture its member\'s row draws, whichever role tha
 test('an anonymous actor draws as an actor, muted and never italic; an unlabelled entity stays a placeholder', async () => {
     const someone = await renderRaw('/resources/js/vue/EntityLink.vue', { entity: null, fallback: 'Someone' });
     assert.match(someone, /class="[^"]*sf-entity--anonymous[^"]*"/);
-    assert.match(someone, /class="[^"]*font-medium[^"]*text-muted-foreground[^"]*"[^>]*>\s*Someone/);
+    assert.match(someone, /class="[^"]*font-semibold[^"]*text-muted-foreground[^"]*"[^>]*>\s*Someone/);
     assert.doesNotMatch(someone, /italic/);
     const degraded = await renderRaw('/resources/js/vue/EntityLink.vue', { entity: { type: 'order', id: '9', label: null } });
     assert.match(degraded, /sf-entity--unknown italic/);
@@ -1627,4 +1627,72 @@ test('resolvePage gives :items apps resolved nodes, and appendPage takes them (u
     const grace = { ...ada, id: '2', entity_ref: 'e2', label: 'Grace Hopper', link: { href: '/grace' } };
     const more = pageKit.appendPage(items, { data: [entityNode({ type: 'user', id: '2', entity_ref: 'e2' }, 'older')], next_cursor: null, entities: { e2: grace } });
     assert.deepEqual(pageKit.resolvePage(more).map((node) => node.actor.label), ['Ada Lovelace', 'Grace Hopper']);
+});
+
+test('FEED_DATES fixes the day and clock to one zone and decides when the year shows', async () => {
+    const { formatTimestamp } = await server.ssrLoadModule('/resources/js/shared/timestamp.ts');
+    const { feedDays } = await server.ssrLoadModule('/resources/js/shared/days.ts');
+    const at = '2026-09-25T01:00:00Z'; // Thursday 24 September, 9 pm in Toronto; already Friday in UTC.
+    const now = Date.parse('2026-12-07T12:00:00Z');
+    const nextYear = Date.parse('2027-01-10T12:00:00Z');
+    const toronto = { timeZone: 'America/Toronto' };
+    assert.equal(formatTimestamp(at, now, 'en-US', toronto), 'Thu 24 Sep, 9:00 PM');
+    assert.equal(formatTimestamp(at, now, 'en-US', { timeZone: 'UTC' }), 'Fri 25 Sep, 1:00 AM');
+    assert.equal(formatTimestamp(at, now, 'en-US', { ...toronto, year: 'always' }), '24 Sep 2026, 9:00 PM');
+    assert.equal(formatTimestamp(at, nextYear, 'en-US', toronto), '24 Sep 2026, 9:00 PM');
+    assert.equal(formatTimestamp(at, nextYear, 'en-US', { ...toronto, year: 'never' }), 'Thu 24 Sep, 9:00 PM');
+    const label = (pinned, o) => feedDays([{ published_at: at }], pinned, o)[0].label;
+    assert.match(label(now, toronto), /^Sep 24$/);
+    assert.match(label(now, { timeZone: 'UTC' }), /^Sep 25$/);
+    assert.match(label(nextYear, toronto), /^Sep 24, 2026$/);
+    assert.match(label(nextYear, { ...toronto, year: 'never' }), /^Sep 24$/);
+});
+
+test('FeedPlayer plays frames: it opens on the start frame, in the story zone with no year', async () => {
+    const row = (id, at, headline_template) => ({ kind: 'activity', id, verb: 'posted', published_at: at, headline_template, actor: entity, object: null, target: null, context: null });
+    const first = row('a', '2025-09-25T01:00:00Z', ':actor opened the job');
+    const second = row('b', '2025-09-26T15:00:00Z', ':actor closed the job');
+    const html = await renderRaw('/resources/js/vue/FeedPlayer.vue', { frames: [[first], [second, first]], autoplay: false, timeZone: 'America/Toronto' });
+    assert.match(html, /opened the job/);
+    assert.doesNotMatch(html, /closed the job/, 'only the start frame is drawn');
+    assert.match(html, /data-sf-day[^>]*>Sep 24</, 'the Toronto day, a day behind UTC, and no year from another year');
+    assert.doesNotMatch(html, />[^<]*2025[^<]*</, 'no visible year');
+    const later = await renderRaw('/resources/js/vue/FeedPlayer.vue', { frames: [[first], [second, first]], autoplay: false, start: 2, timeZone: 'America/Toronto' });
+    assert.match(later, /closed the job[\s\S]*opened the job/, 'newest first');
+});
+
+test('awayFromTop reads the feed\'s own scroller by layout, not by rects (ui#138)', async () => {
+    const { awayFromTop } = await server.ssrLoadModule('/resources/js/shared/motion.ts');
+    const saved = { HTMLElement: globalThis.HTMLElement, getComputedStyle: globalThis.getComputedStyle, window: globalThis.window };
+    class El { constructor(o) { Object.assign(this, { offsetTop: 0, offsetParent: null, parentElement: null, scrollTop: 0, overflowY: 'visible', ...o }); } contains(n) { for (; n; n = n.parentElement) { if (n === this) { return true; } } return false; } getBoundingClientRect() { return { top: this.rectTop ?? 0 }; } }
+    globalThis.HTMLElement = El;
+    globalThis.getComputedStyle = (el) => ({ overflowY: el.overflowY });
+    globalThis.window = { scrollY: 0 };
+    try {
+        const body = new El({});
+        // A fixed-height window whose content doesn't overflow yet, with the page scrolled well past it.
+        const scroller = new El({ parentElement: body, offsetParent: body, offsetTop: 400, overflowY: 'auto' });
+        const feed = new El({ parentElement: scroller, offsetParent: body, offsetTop: 420, rectTop: -300 });
+        globalThis.window.scrollY = 700;
+        assert.equal(awayFromTop(feed), false, 'the page scroll is not the feed\'s scroll');
+        // A row easing in shifts the feed's rect above the scroller; its layout is still at the top.
+        feed.rectTop = -18;
+        assert.equal(awayFromTop(feed), false, 'the ease-in translate is not scrolling away');
+        scroller.scrollTop = 200;
+        assert.equal(awayFromTop(feed), true, 'scrolled within its own window');
+        // No scroller: the page is the scroller.
+        const loose = new El({ parentElement: body, offsetParent: body, offsetTop: 300 });
+        globalThis.window.scrollY = 100;
+        assert.equal(awayFromTop(loose), false);
+        globalThis.window.scrollY = 500;
+        assert.equal(awayFromTop(loose), true);
+    } finally {
+        Object.assign(globalThis, saved);
+    }
+});
+
+test('prose colours follow tokens a wrapper scopes, not the root aliases (ui#139)', async () => {
+    const html = await renderRaw('/resources/js/vue/body/Prose.vue', { payload: { $body: 'Storyfeed/Body/Prose', mediaType: 'text/markdown', content: 'Hi **there**' } });
+    assert.match(html, /\[--tw-prose-body:var\(--muted-foreground\)\]/);
+    assert.doesNotMatch(html, /--tw-prose-[a-z-]+:var\(--color-/);
 });

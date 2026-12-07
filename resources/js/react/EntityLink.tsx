@@ -24,7 +24,7 @@ export default function EntityLink({
           ? (entity.label ?? `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`)
           : (entity.label ?? 'Something');
     const classes =
-        'sf-entity font-medium text-foreground no-underline underline-offset-2 hover:underline';
+        'sf-entity font-semibold text-foreground no-underline underline-offset-2 hover:underline';
     // Core 0.17's `link`, or 0.16's `url`, `modal` and `attributes`.
     const link = entityLink(entity);
     const hook = subject ? { 'data-sf-subject': '' } : {};
