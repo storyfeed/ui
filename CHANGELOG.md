@@ -7,6 +7,31 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 - Vue: `EntityLink.vue`, `FeedGroup.vue`, `FeedHeadline.vue`, `FeedItem.vue`, `FeedMeta.vue`, `FeedStream.vue`, `body/CallToAction.vue`, `body/FileAttachment.vue`, `body/ItemList.vue`, `body/MediaObject.vue`, `body/Table.vue`, `body/index.ts`, `inlineCode.ts`, `slots.ts`, `useRelativeTime.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 - React: `EntityLink.tsx`, `FeedGroup.tsx`, `index.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 
+## Unreleased
+
+### Added
+
+- `FEED_DATES` (Vue and React) and a `year` prop next to `timezone` (Blade): one IANA zone for every viewer, and `year` `auto` (default), `always` or `never`.
+- `FeedPlayer.vue` (Vue): plays a composed story one row at a time, for a homepage hero, with `frames`, `components`, `timeZone` and `system` props. Tailwind only; the host's `@theme` supplies the typing keyframes.
+- KeyValue `$meta.layout: 'inline'` draws the facts as one chip, with `$meta.clamp` and `$meta.strong`. A fact whose value already starts with its key gets no spoken key.
+- Disc intent colours for `info`, `success`, `warning`, `danger` and `neutral`, the `--sf-rail` token for rail lines, and the `briefcase`, `camera`, `circle-dot-dashed`, `hammer`, `calendar-clock`, `send` and `inbox` icons (Vue and React).
+- Excerpt senders middle-truncate in Vue (a hand-synced copy of the kit's MiddleTruncate) and end-truncate in React and Blade.
+
+### Changed
+
+- Entity names and the viewer draw semibold, not medium.
+- Day labels hide the current year by default, as timestamps already did.
+
+### Fixed
+
+- Rows easing in, or a feed at the top of its own short window on a scrolled page, no longer hold arrivals behind "N new" (#138).
+- Prose, table, list and code colours follow tokens a wrapper scopes, not only `:root` (#139).
+
+### Copied files changed
+
+- Vue: `EntityLink.vue`, `FeedGroup.vue`, `FeedIcon.vue`, `FeedItem.vue`, `FeedPlayer.vue`, `FeedStream.vue`, `MiddleTruncate.vue`, `body/Code.vue`, `body/Excerpt.vue`, `body/ItemList.vue`, `body/KeyValue.vue`, `body/Prose.vue`, `body/Table.vue`, `keys.ts`, `middleTruncate.ts`, `useRelativeTime.ts`, `shared/dateParts.ts`, `shared/days.ts`, `shared/motion.ts`, `shared/timestamp.ts`, `shared/viewer.ts`
+- React: `EntityLink.tsx`, `FeedIcon.tsx`, `FeedStream.tsx`, `Rail.tsx`, `body/index.tsx`, `context.tsx`, `useRelativeTime.ts`, `shared/dateParts.ts`, `shared/days.ts`, `shared/motion.ts`, `shared/timestamp.ts`, `shared/viewer.ts`
+
 ## v0.17.2 - 2026-11-20
 
 ### Fixed

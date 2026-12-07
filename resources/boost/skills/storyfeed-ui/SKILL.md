@@ -184,6 +184,7 @@ Vue provides these keys from `@/components/storyfeed/keys` (`app.provide()` or `
 | `FEED_MEDIA` | a component that draws every picture, such as a lightbox |
 | `FEED_VIEWER` | the reader, `{ type, id }` or `'type:id'` |
 | `FEED_NOW` | a fixed "now" in milliseconds, for static or SSR pages |
+| `FEED_DATES` | `{ timeZone?, year? }`: one IANA zone for every viewer, and `year` `'auto'` (default), `'always'` or `'never'`; Blade takes `timezone` and `year` props |
 | `FEED_FILE_LABELLER` | `({ name, mediaType }) => label or null` |
 | `FEED_MEDIA_OBJECT_PLACEMENT` | `'beside'` (default) or `'below'` |
 | `FEED_HEADLINE_TEXT` (React: `headlineText`) | `(text) => VNodeChild` (React: `ReactNode`) drawing headline text; see below |
@@ -293,3 +294,7 @@ A Blade `Storyfeed/Body/Component` body draws an app component registered with `
 ## Testing
 
 Test the app's output, not the kit's: assert headline text, entity names or link targets. The kit's markup and classes change between releases and are covered by the package's own tests.
+
+## FeedPlayer (Vue)
+
+`FeedPlayer.vue` plays a composed story one row at a time, for a homepage hero. Pass `frames` (frame k is the feed after k rows, newest first), `timeZone`, `system` (`{ id, label }`) and `components` (app bodies by name). The host's `@theme` defines `--animate-typing-in` and `--animate-typing-dot` with their keyframes; the Vue kit README has the block.

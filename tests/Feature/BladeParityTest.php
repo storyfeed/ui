@@ -1,6 +1,7 @@
 <?php
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Storyfeed\Support\Entity;
 use Storyfeed\Support\FeedItem;
@@ -140,6 +141,17 @@ it('converts calendar rungs and hover titles to the supplied display zone', func
     $at = CarbonImmutable::parse('2026-09-25T01:00:00Z');
     expect(render_blade('<x-storyfeed::time :at="$at" timezone="America/Toronto" />', compact('at')))
         ->toContain('Yesterday, 9:00 PM', 'Thursday, 24 September 2026, 9:00:00 PM');
+});
+
+it('shows the year only outside the current one unless told always or never', function () {
+    $at = CarbonImmutable::parse('2026-09-25T01:00:00Z');
+    Carbon::setTestNow('2026-12-07T12:00:00Z');
+    expect(render_blade('<x-storyfeed::time :at="$at" timezone="America/Toronto" />', compact('at')))->toContain('>Thu 24 Sep, 9:00 PM<');
+    expect(render_blade('<x-storyfeed::time :at="$at" timezone="America/Toronto" year="always" />', compact('at')))->toContain('>24 Sep 2026, 9:00 PM<');
+    Carbon::setTestNow('2027-01-10T12:00:00Z');
+    expect(render_blade('<x-storyfeed::time :at="$at" timezone="America/Toronto" />', compact('at')))->toContain('>24 Sep 2026, 9:00 PM<');
+    expect(render_blade('<x-storyfeed::time :at="$at" timezone="America/Toronto" year="never" />', compact('at')))->toContain('>Thu 24 Sep, 9:00 PM<');
+    Carbon::setTestNow();
 });
 
 it('uses a pinned meta entity ahead of the sample and keeps custom time separators honest', function () {
@@ -639,4 +651,25 @@ it('makes every child of the feed list a list item, dividers included (ui#110)',
     expect(count($children))->toBe(4)
         ->and(array_map(fn ($child) => $child->getAttribute('role'), $children))->each->toBe('listitem')
         ->and(substr_count($html, 'data-sf-day'))->toBe(3);
+});
+
+it('ports the Vue kit: intent colours, rail token, entity weight, inline facts and the excerpt well', function () {
+    expect(Blade::render('<x-storyfeed::glyph glyph="activity" intent="success" />'))
+        ->toContain('data-sf-intent="success"', 'data-[sf-intent=success]:bg-emerald-100');
+    expect(Blade::render('<x-storyfeed::divider label="Today" />'))
+        ->toContain('flex-1 bg-[var(--sf-rail,var(--border))]', 'class="[stop-color:var(--sf-rail,var(--border))]"')->not->toContain('bg-border"');
+
+    $entity = Entity::of(['type' => 'user', 'id' => '1', 'label' => 'Ada'], 'actor');
+    expect(view('storyfeed::entity', compact('entity'))->render())->toContain('class="sf-entity text-foreground font-semibold">Ada');
+
+    $body = ['$body' => 'Storyfeed/Body/KeyValue', '$meta' => ['layout' => 'inline', 'clamp' => ['Job'], 'strong' => 'Job'], 'items' => [['key' => 'Invoice', 'value' => 'Invoice INV-0042'], ['key' => 'Job', 'value' => '#441']]];
+    $inline = Blade::render('<x-storyfeed::body :body="$body" />', compact('body'));
+    expect($inline)->toContain('sf-facts--inline', '<span class="sr-only">Job: </span>#441', 'min-w-0 shrink truncate font-semibold text-foreground')
+        ->not->toContain('Invoice: ')
+        ->and(substr_count($inline, 'Invoice'))->toBe(2)
+        ->and($inline)->toMatch('/data-sf-key="Invoice" class="[^"]*flex-none whitespace-nowrap font-medium text-foreground"/');
+
+    $body = ['$body' => 'Storyfeed/Body/Excerpt', 'text' => 'Hi', 'from' => 'a/long/path.md'];
+    expect(Blade::render('<x-storyfeed::body :body="$body" />', compact('body')))
+        ->toContain('sf-excerpt-block m-0 min-w-0 max-w-144 rounded-lg', 'sf-excerpt__from mt-1.5 truncate text-xs text-muted-foreground">a/long/path.md');
 });

@@ -1,3 +1,4 @@
+import type { FeedDateOptions } from '../shared/dateParts';
 import type { Component, InjectionKey, VNodeChild } from 'vue';
 import type { FileLabeller } from '../shared/fileLabels';
 import type { FeedViewer } from '../shared/viewer';
@@ -55,3 +56,6 @@ export const FEED_COMPONENTS = Symbol('feedComponents') as InjectionKey<
  * same for every reader.
  */
 export const FEED_VIEWER = Symbol('feedViewer') as InjectionKey<FeedViewer | null>;
+
+/** Date display: a fixed IANA time zone for every viewer (viewer-local when unset), and when to show the year ('auto' default: only when not the current year). */
+export const FEED_DATES = Symbol('feedDates') as InjectionKey<FeedDateOptions>;

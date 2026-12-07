@@ -1,10 +1,9 @@
-export function dayLabel(date: Date, pinned: number | null): string {
+import type { FeedDateOptions } from './dateParts';
+import { dayDiff, dayParts, showYear } from './dateParts';
+
+export function dayLabel(date: Date, pinned: number | null, o: FeedDateOptions = {}): string {
     const today = new Date(pinned ?? Date.now());
-    const startOfDay = (d: Date) =>
-        new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-    const diffDays = Math.round(
-        (startOfDay(today) - startOfDay(date)) / 86_400_000,
-    );
+    const diffDays = dayDiff(today, date, o.timeZone);
 
     if (diffDays === 0) {
         return 'Today';
@@ -15,13 +14,14 @@ export function dayLabel(date: Date, pinned: number | null): string {
     }
 
     if (diffDays < 7) {
-        return date.toLocaleDateString(undefined, { weekday: 'long' });
+        return date.toLocaleDateString(undefined, { weekday: 'long', timeZone: o.timeZone });
     }
 
     return date.toLocaleDateString(undefined, {
         month: 'short',
         day: 'numeric',
-        year: 'numeric',
+        ...(showYear(date, today, o) ? { year: 'numeric' as const } : {}),
+        timeZone: o.timeZone,
     });
 }
 
@@ -33,6 +33,7 @@ export function dayLabel(date: Date, pinned: number | null): string {
 export function feedDays<T extends { published_at: string | null }>(
     items: T[],
     pinned: number | null,
+    o: FeedDateOptions = {},
 ) {
     const days: { label: string | null; items: T[] }[] = [];
     let currentKey: string | null = null;
@@ -42,11 +43,12 @@ export function feedDays<T extends { published_at: string | null }>(
             if (days.length === 0) {days.push({ label: null, items: [] });}
         } else {
             const date = new Date(item.published_at);
-            const key = date.toDateString();
+            const { y, m, d } = dayParts(date, o.timeZone);
+            const key = `${y}-${m}-${d}`;
 
             if (key !== currentKey) {
                 currentKey = key;
-                days.push({ label: dayLabel(date, pinned), items: [] });
+                days.push({ label: dayLabel(date, pinned, o), items: [] });
             }
         }
 

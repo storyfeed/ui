@@ -1,5 +1,5 @@
 @aware(['imageSize' => 'full'])
-@props(['activity', 'last' => false, 'dense' => false, 'mediaObjects' => true, 'rail' => null, 'timezone' => null, 'renderers' => [], 'removed' => null])
+@props(['activity', 'last' => false, 'dense' => false, 'mediaObjects' => true, 'rail' => null, 'timezone' => null, 'year' => 'auto', 'renderers' => [], 'removed' => null])
 @php
     $activity = \Storyfeed\Support\FeedItem::of($activity);
     $removed ??= isset($renderers['removed']) ? $renderers['removed']($activity) : null;
@@ -38,7 +38,7 @@
 @elseif (trim($head) !== '')
         <div class="sf-head flex items-baseline gap-3">{!! $head !!}</div>
 @endif
-        <x-storyfeed::meta :item="$activity" :headline="$reading" :timezone="$timezone" :time-renderer="$renderers['time'] ?? null">{{ $time ?? '' }}</x-storyfeed::meta>
+        <x-storyfeed::meta :item="$activity" :headline="$reading" :timezone="$timezone" :year="$year" :time-renderer="$renderers['time'] ?? null">{{ $time ?? '' }}</x-storyfeed::meta>
 @if ($removed)<p class="sf-removed mt-1 text-sm text-muted-foreground">{{ $removed }}</p>
 @endif
 @if ($icon)<div class="sf-object-media mt-2 flex items-start gap-3"><x-storyfeed::media :image="$icon" :href="\Storyfeed\Ui\Support\Links::entity($object)['href'] ?? null" :link-attributes="\Storyfeed\Ui\Support\Links::entity($object)['attributes'] ?? []" :renderer="$renderers['media'] ?? null" class="mt-0! size-10! shrink-0 rounded-md! [&_img]:size-full! [&_img]:max-w-none! [&_img]:max-h-none! [&_img]:object-cover!" /><div class="min-w-0 flex-1">

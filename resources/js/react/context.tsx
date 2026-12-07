@@ -13,6 +13,8 @@ export interface FeedOptions {
     FEED_MEDIA?: ElementType;
     FEED_IMAGE_SIZE?: import('../shared/body').ImageSize;
     FEED_NOW?: number;
+    /** Date display: a fixed IANA time zone for every viewer (viewer-local when unset), and when to show the year ('auto' default: only when not the current year). */
+    FEED_DATES?: import('../shared/dateParts').FeedDateOptions;
     FEED_COMPONENTS?: Readonly<Record<string, ComponentType<any>>>;
     /**
      * Renderers for app body types, keyed by the exact body type. Each gets the

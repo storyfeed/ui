@@ -33,7 +33,7 @@ it('draws each seam as a CSS variable defaulting to the value the kit drew befor
         ->toContain('sf-body min-w-0 flex-1 pt-[var(--sf-body-pt,max(0px,calc((var(--sf-disc-v)-1lh)/2)))] [line-height:var(--sf-body-leading)] [color:var(--sf-body-color)]')
         ->toContain('sf-body--spaced pb-[var(--sf-row-gap,--spacing(5))]')
         ->toContain('sf-rail__line mt-[var(--sf-rail-line-offset,--spacing(1))] w-[var(--sf-rail-line-width,1px)]')
-        ->toContain('<div class="mt-[var(--sf-rail-line-offset,--spacing(1))] w-[var(--sf-rail-line-width,1px)] flex-1 bg-border"')
+        ->toContain('<div class="mt-[var(--sf-rail-line-offset,--spacing(1))] w-[var(--sf-rail-line-width,1px)] flex-1 bg-[var(--sf-rail,var(--border))]"')
         ->not->toMatch('/sf-body[^"]* pb-5/')
         ->not->toMatch('/sf-rail__line[^"]* (mt-1|w-px) /')
         // Dense group members take the same row gap.
