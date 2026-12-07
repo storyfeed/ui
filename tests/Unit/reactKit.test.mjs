@@ -1615,3 +1615,10 @@ test('a row\'s own rail lead wins over the feed\'s rail and keeps its badge choi
     assert.match(disc(faceLed), /^sf-rail__disc[^>]*>\s*<[^>]*sf-avatar /);
     assert.match(faceLed, /"sf-icon-slot sf-badge /);
 });
+
+test('FEED_ICONS adds app icons by token over the kit map', () => {
+    const Truck = () => h('svg', { 'data-app-icon': 'truck' });
+    const draw = (icons) => renderToString(h(kit.FeedProvider, { FEED_ICONS: icons }, h(kit.FeedIcon, { icon: 'truck' })));
+    assert.match(draw({ truck: Truck }), /data-app-icon="truck"/);
+    assert.doesNotMatch(draw({}), /data-app-icon/);
+});

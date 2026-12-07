@@ -16,6 +16,8 @@ export interface FeedOptions {
     /** Date display: a fixed IANA time zone for every viewer (viewer-local when unset), and when to show the year ('auto' default: only when not the current year). */
     FEED_DATES?: import('../shared/dateParts').FeedDateOptions;
     FEED_COMPONENTS?: Readonly<Record<string, ComponentType<any>>>;
+    /** App icons by glyph token, merged over the kit's map. Nested providers merge. */
+    FEED_ICONS?: Readonly<Record<string, ComponentType<any>>>;
     /**
      * Renderers for app body types, keyed by the exact body type. Each gets the
      * built-in bodies' props; a core type here replaces the kit's renderer.
@@ -39,6 +41,7 @@ export function FeedProvider({
                 ...parent,
                 ...options,
                 FEED_BODIES: { ...parent.FEED_BODIES, ...options.FEED_BODIES },
+                FEED_ICONS: { ...parent.FEED_ICONS, ...options.FEED_ICONS },
             }}
         >
             {children}

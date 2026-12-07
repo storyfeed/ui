@@ -58,4 +58,7 @@ export const FEED_COMPONENTS = Symbol('feedComponents') as InjectionKey<
 export const FEED_VIEWER = Symbol('feedViewer') as InjectionKey<FeedViewer | null>;
 
 /** Date display: a fixed IANA time zone for every viewer (viewer-local when unset), and when to show the year ('auto' default: only when not the current year). */
+/** App icons by glyph token, merged over the kit's map, so a re-copy with --force keeps them. */
+export const FEED_ICONS = Symbol('feedIcons') as InjectionKey<Readonly<Record<string, Component>>>;
+
 export const FEED_DATES = Symbol('feedDates') as InjectionKey<FeedDateOptions>;

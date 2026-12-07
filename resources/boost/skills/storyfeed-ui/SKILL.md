@@ -184,6 +184,7 @@ Vue provides these keys from `@/components/storyfeed/keys` (`app.provide()` or `
 | `FEED_MEDIA` | a component that draws every picture, such as a lightbox |
 | `FEED_VIEWER` | the reader, `{ type, id }` or `'type:id'` |
 | `FEED_NOW` | a fixed "now" in milliseconds, for static or SSR pages |
+| `FEED_ICONS` | app icons by glyph token, merged over the kit's map (re-copies keep them); Blade resolves `storyfeed::icons.{token}` views |
 | `FEED_DATES` | `{ timeZone?, year? }`: one IANA zone for every viewer, and `year` `'auto'` (default), `'always'` or `'never'`; Blade takes `timezone` and `year` props |
 | `FEED_FILE_LABELLER` | `({ name, mediaType }) => label or null` |
 | `FEED_MEDIA_OBJECT_PLACEMENT` | `'beside'` (default) or `'below'` |

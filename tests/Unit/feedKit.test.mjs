@@ -1718,3 +1718,13 @@ test('a featured role whose body the row draws stays off the meta line', async (
     assert.deepEqual(leftoverRoles({ ...node, featured: 'object' }, [node.headline_template]).map((r) => r.role), ['location']);
     assert.deepEqual(leftoverRoles({ ...node, location: { ...visit, body: null } }, [node.headline_template]).map((r) => r.role), ['location'], 'no card, so the meta line keeps it');
 });
+
+test('FEED_ICONS adds app icons by token over the kit map', async () => {
+    const { default: FeedIcon } = await server.ssrLoadModule('/resources/js/vue/FeedIcon.vue');
+    const { FEED_ICONS } = await server.ssrLoadModule('/resources/js/vue/keys.ts');
+    const Truck = { render: () => h('svg', { 'data-app-icon': 'truck' }) };
+    const draw = (icons, icon) => renderToString(createSSRApp({ render: () => h(FeedIcon, { icon }) }).provide(FEED_ICONS, icons));
+    assert.match(await draw({ truck: Truck }, 'truck'), /data-app-icon="truck"/);
+    assert.doesNotMatch(await draw({}, 'truck'), /data-app-icon/);
+    assert.match(await draw({ send: Truck }, 'send'), /data-app-icon/, 'an app icon replaces a kit token');
+});
