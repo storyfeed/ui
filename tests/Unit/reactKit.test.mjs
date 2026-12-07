@@ -1606,3 +1606,12 @@ test('ports the Vue kit: intent colours, new icons, rail token, entity weight, i
     assert.match(excerpt, /sf-excerpt-block m-0 min-w-0 max-w-144 rounded-lg/);
     assert.match(excerpt, /sf-excerpt__from mt-1\.5 truncate[^>]*>a\/long\/path.md/);
 });
+
+test('a row\'s own rail lead wins over the feed\'s rail and keeps its badge choice', () => {
+    const row = (lead) => ({ kind: 'activity', id: 'c', verb: 'comment', published_at: null, headline_template: ':actor commented', glyph: 'activity', actor: entity, object: null, target: null, context: null, ...(lead ? { rail: lead } : {}) });
+    const disc = (html) => html.slice(html.indexOf('sf-rail__disc'), html.indexOf('sf-rail__disc') + 600);
+    assert.match(disc(renderToString(h(kit.FeedItem, { item: row(null), rail: 'activity' }))), /^sf-rail__disc[^>]*>\s*<span[^>]*sf-icon/);
+    const faceLed = renderToString(h(kit.FeedItem, { item: row('actor'), rail: 'activity' }));
+    assert.match(disc(faceLed), /^sf-rail__disc[^>]*>\s*<[^>]*sf-avatar /);
+    assert.match(faceLed, /"sf-icon-slot sf-badge /);
+});

@@ -118,6 +118,7 @@ export default function FeedItem({
                 glyph={item.glyph}
                 intent={item.glyph_intent}
                 rail={rail}
+                lead={(item as { rail?: string | null }).rail}
                 dense={dense}
                 line={!isLast}
                 marker={marker ? (marker({ node: item, isLast }) ?? null) : undefined}

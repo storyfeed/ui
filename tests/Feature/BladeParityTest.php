@@ -34,6 +34,15 @@ it('keeps the four rail configurations honest across absent and multiple actors'
         ->and(Rail::slots('activity', 2, true))->toBe(['disc' => 'activity', 'badge' => 'none'])
         ->and(Rail::slots('actor', 1, true, true))->toBe(['disc' => 'actor', 'badge' => 'none'])
         ->and(Rail::slots(null, 0, false))->toBe(['disc' => 'none', 'badge' => 'none']);
+});
+
+it('lets a row lead with its own rail over the feed rail, keeping the badge choice', function () {
+    expect(Rail::slots('activity', 1, true, false, 'actor'))->toBe(['disc' => 'actor', 'badge' => 'activity'])
+        ->and(Rail::slots('actor-only', 1, true, false, 'activity'))->toBe(['disc' => 'activity', 'badge' => 'none'])
+        ->and(Rail::slots('activity', 1, true, true, 'actor'))->toBe(['disc' => 'actor', 'badge' => 'none'])
+        ->and(Rail::slots('activity', 1, true, false, 'face'))->toBe(['disc' => 'activity', 'badge' => 'actor']);
+    $item = FeedItem::of(['kind' => 'activity', 'id' => 'c', 'verb' => 'comment', 'glyph' => 'activity', 'rail' => 'actor', 'headline' => 'Ada commented', 'actor' => ['type' => 'user', 'id' => '1', 'label' => 'Ada']]);
+    expect(Blade::render('<x-storyfeed::rail :item="$item" rail="activity" />', compact('item')))->toContain('sf-avatar ')->not->toContain('sf-avatar--badge');
     expect(fn () => Rail::slots('typo', 1, true))->toThrow(InvalidArgumentException::class);
 });
 

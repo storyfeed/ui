@@ -7,6 +7,17 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 - Vue: `EntityLink.vue`, `FeedGroup.vue`, `FeedHeadline.vue`, `FeedItem.vue`, `FeedMeta.vue`, `FeedStream.vue`, `body/CallToAction.vue`, `body/FileAttachment.vue`, `body/ItemList.vue`, `body/MediaObject.vue`, `body/Table.vue`, `body/index.ts`, `inlineCode.ts`, `slots.ts`, `useRelativeTime.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 - React: `EntityLink.tsx`, `FeedGroup.tsx`, `index.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 
+## Unreleased
+
+### Added
+
+- A row's own `rail` (`'actor'` or `'activity'`, from core's per-verb `->rail()`, storyfeed/storyfeed#300) wins over the feed's rail for the disc, keeping the feed's badge choice, in all three kits. FeedPlayer's typing face lands on the disc of an actor-led row.
+
+### Copied files changed
+
+- Vue: `FeedGroup.vue`, `FeedItem.vue`, `FeedPlayer.vue`, `shared/rail.ts`
+- React: `FeedGroup.tsx`, `FeedItem.tsx`, `Rail.tsx`, `shared/rail.ts`
+
 ## v0.18.0 - 2026-12-07
 
 ### Added

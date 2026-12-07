@@ -451,6 +451,10 @@ zone for days, the timestamp ladder, its absolute hover title and time ranges.
 timestamps alike), `always` or `never`; Vue and React take both as `FEED_DATES`.
 Timestamps are rendered on the server; the host owns any live refresh.
 
+A row can lead with its own fact: when its payload carries `rail: 'actor'` or
+`rail: 'activity'` (core's `->rail()` on a verb), that fact takes the disc, and
+the feed's rail still decides whether a badge shows.
+
 An activity recorded with a time range (`->startsAt()` / `->endsAt()`, core
 0.17) shows it on the meta line after the time, in all three kits:
 "30 Sep – 9 Oct 2026", collapsed to "1 – 9 Oct 2026" within a month and

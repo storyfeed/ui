@@ -75,6 +75,17 @@ export function withoutSecondary(of: Rail): Rail {
         : { primary: of.primary, secondary: 'none' };
 }
 
+/**
+ * A row's own lead (payload `rail`: 'actor' | 'activity') wins over the feed's
+ * rail for which fact sits on the disc, and keeps the feed's badge choice: a
+ * badged rail stays badged, a badge-less one stays badge-less.
+ */
+export function leading(of: Rail, lead: unknown): Rail {
+    if (lead !== 'actor' && lead !== 'activity') {return of;}
+
+    return { primary: lead, secondary: of.secondary === 'none' ? 'none' : other(lead) };
+}
+
 /** What the disc falls back to when the primary has nothing to draw. */
 export function other(slot: RailSlot): RailSlot {
     return slot === 'actor'
