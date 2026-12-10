@@ -25,7 +25,10 @@ export interface FeedOptions {
      */
     FEED_BODIES?: Readonly<Record<string, ComponentType<BodyProps>>>;
     FEED_FILE_LABELLER?: FileLabeller;
-    FEED_MEDIA_OBJECT_PLACEMENT?: 'beside' | 'below';
+    /** `figure` drops the card for a full-width picture under the subject. */
+    FEED_MEDIA_OBJECT_PLACEMENT?: 'beside' | 'below' | 'figure';
+    /** How FileAttachment bodies draw: a muted line (`text`, default) or a bordered `chip` with a file icon. */
+    FEED_FILE_APPEARANCE?: 'text' | 'chip';
     /** Who is reading the feed (ui#75): headlines name that entity "You". */
     FEED_VIEWER?: FeedViewer | null;
 }
