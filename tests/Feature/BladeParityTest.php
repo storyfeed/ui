@@ -196,6 +196,25 @@ it('hands pictures to host integration while retaining the body caption and medi
         ->toContain('Plain words')->not->toContain('media-renderer');
 });
 
+it('draws a figure MediaObject and a file chip only when asked', function () {
+    $body = ['$body' => 'Storyfeed/Body/MediaObject', 'image' => 'preview', 'subject' => 'Night market', 'content' => 'Lanterns', 'footnote' => 'Photo by Ada', 'files' => [['href' => '/f.tif', 'name' => 'f.tif']]];
+    $entity = Entity::of(['media' => ['preview' => ['src' => '/figure.jpg', 'width' => 1200, 'height' => 900]]]);
+    $card = Blade::render('<x-storyfeed::body.media-object :body="$body" :entity="$entity" />', compact('body', 'entity'));
+    expect($card)->toMatch('/class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3"/')->toContain('line-clamp-3');
+    $figure = Blade::render('<x-storyfeed::body.media-object :body="$body" :entity="$entity" image-placement="figure" />', compact('body', 'entity'));
+    preg_match('/class="(sf-media-object [^"]*)"/', $figure, $root);
+    expect($root[1])->toContain('max-w-md')->not->toMatch('/(^| )(rounded|border|bg-|p-3)/')
+        ->and($figure)->not->toContain('line-clamp-3', 'sf-media-object__image')
+        ->toMatch('/class="sf-media[^"]*mt-0! max-h-72 w-full! max-w-none! rounded-md! border border-border"[^>]*>\s*<img[^>]*src="\/figure\.jpg"/')
+        ->toContain('sf-prose order-2 mt-1.5', 'sf-media-object__footnote order-3 mt-1', 'sf-media-object__attachments order-4 mt-1.5');
+
+    $file = ['name' => 'layout.pdf', 'mediaType' => 'application/pdf'];
+    expect(trim(Blade::render('<x-storyfeed::body.file-attachment :body="$file" />', compact('file'))))
+        ->toStartWith('<p class="sf-file m-0 text-sm text-muted-foreground">layout.pdf')->not->toContain('<svg')
+        ->and(trim(Blade::render('<x-storyfeed::body.file-attachment :body="$file" appearance="chip" />', compact('file'))))
+        ->toMatch('/^<p class="sf-file mx-0 -mt-0\.5 mb-0 inline-flex[^"]*border border-border bg-muted\/40[^"]*"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>layout\.pdf/');
+});
+
 it('uses only pinned group singulars', function () {
     foreach (['actor', 'object', 'target', 'context', 'instrument', 'origin', 'result', 'location', 'generator'] as $role) {
         $item = ['kind' => 'group', 'count' => 2, 'headline_template' => ':'.$role, 'sample' => [$role.'s' => [['label' => 'Exemplar']]], 'distinct' => [$role.'s' => 1]];

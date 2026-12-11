@@ -12,8 +12,14 @@ export const FEED_MEDIA = Symbol('feedMedia') as InjectionKey<Component>;
 /** Host file-kind presentation; null delegates to the built-in MIME labels. */
 export const FEED_FILE_LABELLER = Symbol('feedFileLabeller') as InjectionKey<FileLabeller>;
 
-/** Default picture placement for automatic MediaObject bodies; a body prop wins. */
-export const FEED_MEDIA_OBJECT_PLACEMENT = Symbol('feedMediaObjectPlacement') as InjectionKey<'beside' | 'below'>;
+/**
+ * Default picture placement for automatic MediaObject bodies; a body prop wins.
+ * `figure` drops the card for a full-width picture under the subject.
+ */
+export const FEED_MEDIA_OBJECT_PLACEMENT = Symbol('feedMediaObjectPlacement') as InjectionKey<'beside' | 'below' | 'figure'>;
+
+/** How FileAttachment bodies draw: a muted line (`text`, default) or a bordered `chip` with a file icon. */
+export const FEED_FILE_APPEARANCE = Symbol('feedFileAppearance') as InjectionKey<'text' | 'chip'>;
 
 /**
  * The component used to render an entity link. Defaults to a plain `<a>`.

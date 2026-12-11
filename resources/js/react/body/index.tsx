@@ -23,7 +23,9 @@ export interface BodyProps {
     /** The entity's own link, which a body link without an href goes to. */
     entityLink?: ResolvedLink | null;
     entityMedia?: Record<string, any> | null;
-    imagePlacement?: 'beside' | 'below';
+    imagePlacement?: 'beside' | 'below' | 'figure';
+    /** FileAttachment only: `chip` draws a bordered chip with a file icon. */
+    appearance?: 'text' | 'chip';
 }
 /** Source characters only; a host highlighter can use the language class. */
 export function Code({ payload }: BodyProps) {
@@ -113,8 +115,8 @@ export function Fallback({ payload }: BodyProps) {
         </p>
     );
 }
-export function FileAttachment({ payload }: BodyProps) {
-    const { FEED_FILE_LABELLER: labeller } = useFeedOptions();
+export function FileAttachment({ payload, appearance }: BodyProps) {
+    const { FEED_FILE_LABELLER: labeller, FEED_FILE_APPEARANCE: defaultAppearance = 'text' } = useFeedOptions();
     const kind = fileLabel(
         { name: payload.name ?? null, mediaType: payload.mediaType ?? null },
         labeller,
@@ -131,6 +133,22 @@ export function FileAttachment({ payload }: BodyProps) {
         human = `${unit === 0 ? value : value.toFixed(value < 10 ? 1 : 0)} ${units[unit]}`;
     }
     const description = [kind, human].filter(Boolean).join(' · ');
+    if ((payload.name || description) && (appearance ?? defaultAppearance) === 'chip') {
+        return (
+            <p className="sf-file mx-0 -mt-0.5 mb-0 inline-flex max-w-full items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground">
+                <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8" />
+                </svg>
+                {payload.name ?? ''}
+                {description && (
+                    <span className="sf-file__meta text-xs">
+                        {payload.name ? ' ' : ''}
+                        {description}
+                    </span>
+                )}
+            </p>
+        );
+    }
     return payload.name || description ? (
         // The name at body size; its kind and size one step smaller (ui#23).
         <p className="sf-file m-0 text-sm text-muted-foreground">
@@ -405,6 +423,9 @@ export function MediaObject({
         FEED_MEDIA_OBJECT_PLACEMENT: defaultPlacement = 'beside',
     } = useFeedOptions();
     const placement = imagePlacement ?? defaultPlacement;
+    // A figure drops the card: subject, full-width picture, unclamped content,
+    // footnote, files. The picture keeps the below position and `order` draws the text after it.
+    const figure = placement === 'figure';
     // A string leads nowhere; a link goes to its href, or to the entity's own.
     const link = (value: any) => {
         if (!value) return null;
@@ -445,7 +466,7 @@ export function MediaObject({
         ) : null;
     }
     return (
-        <div className="sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3">
+        <div className={figure ? 'sf-media-object mt-0 flex min-w-0 max-w-md flex-wrap items-start gap-3' : 'sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3'}>
             {picture && placement === 'beside' && (
                 <div
                     className={frame.wrapper}
@@ -458,9 +479,9 @@ export function MediaObject({
                     <FeedMedia image={picture} className={frame.media} />
                 </div>
             )}
-            <div className="sf-media-object__body flex min-w-0 flex-[1_1_--spacing(48)] flex-col gap-1 [overflow-wrap:anywhere]">
+            <div className={figure ? 'sf-media-object__body flex min-w-0 flex-[1_1_--spacing(48)] flex-col gap-0 [overflow-wrap:anywhere]' : 'sf-media-object__body flex min-w-0 flex-[1_1_--spacing(48)] flex-col gap-1 [overflow-wrap:anywhere]'}>
                 {subject?.label && (
-                    <p className="sf-media-object__subject m-0 text-sm font-semibold text-foreground">
+                    <p className={figure ? 'sf-media-object__subject mt-0 mb-1 text-sm font-semibold text-foreground' : 'sf-media-object__subject m-0 text-sm font-semibold text-foreground'}>
                         {subject.href ? (
                             <Link {...subject.props} data-sf-media-object-link="" className="relative inline-block py-[max(0px,calc(12px-0.5lh))] -my-[max(0px,calc(12px-0.5lh))]">{subject.label}</Link>
                         ) : (
@@ -469,15 +490,18 @@ export function MediaObject({
                     </p>
                 )}
                 {payload.content && (
-                    <p className="sf-prose m-0 text-sm leading-[1.6] whitespace-pre-wrap sf-media-object__content line-clamp-3 text-muted-foreground">
+                    <p className={figure ? 'sf-prose order-2 mt-1.5 mb-0 text-sm leading-[1.6] whitespace-pre-wrap sf-media-object__content text-muted-foreground' : 'sf-prose m-0 text-sm leading-[1.6] whitespace-pre-wrap sf-media-object__content line-clamp-3 text-muted-foreground'}>
                         {payload.content}
                     </p>
+                )}
+                {picture && figure && (
+                    <FeedMedia image={picture} className="mt-0! max-h-72 w-full! max-w-none! rounded-md! border border-border" />
                 )}
                 {picture && placement === 'below' && (
                     <FeedMedia image={picture} />
                 )}
                 {!!files.length && (
-                    <ul className="sf-media-object__attachments mt-0.5 mb-0 flex list-none flex-col gap-[max(--spacing(0.5),calc(25px-1lh))] p-0 text-sm">
+                    <ul className={figure ? 'sf-media-object__attachments order-4 mt-1.5 mb-0 flex list-none flex-col gap-[max(--spacing(0.5),calc(25px-1lh))] p-0 text-sm' : 'sf-media-object__attachments mt-0.5 mb-0 flex list-none flex-col gap-[max(--spacing(0.5),calc(25px-1lh))] p-0 text-sm'}>
                         {files.map((file: any, i: number) => (
                             <li
                                 key={i}
@@ -494,7 +518,7 @@ export function MediaObject({
                     </ul>
                 )}
                 {footnote && (
-                    <p className="sf-media-object__footnote mt-0.5 mb-0 text-xs leading-[1.6] text-muted-foreground">
+                    <p className={figure ? 'sf-media-object__footnote order-3 mt-1 mb-0 text-xs leading-[1.6] text-muted-foreground' : 'sf-media-object__footnote mt-0.5 mb-0 text-xs leading-[1.6] text-muted-foreground'}>
                         {footnote.href ? (
                             <Link {...footnote.props} className="relative inline-block py-[max(0px,calc(12px-0.5lh))] -my-[max(0px,calc(12px-0.5lh))]">{footnote.label}</Link>
                         ) : (

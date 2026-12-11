@@ -107,6 +107,12 @@ invert and code needs a dark surface in both themes.
   Below draws the photograph after the prose at its normal
   media width. Provide `FEED_MEDIA_OBJECT_PLACEMENT` with `'below'` to apply
   that posture to automatic body rendering throughout a feed; a prop wins.
+  `figure` drops the card: subject, the picture at full width (up to 18rem
+  tall), the whole text, the footnote, then the files.
+- Provide `FEED_FILE_APPEARANCE` with `'chip'` to draw FileAttachment bodies
+  as a bordered chip with a file icon instead of a muted line (`'text'`, the
+  default). `FileAttachment.vue`'s `appearance` prop wins. A MediaObject's own
+  file list is unchanged.
 - `#body`, `#annotations` and `#time` receive the node on both activities and
   groups, including expanded children. Generic body forms are rendered from the
   activity's data and the object's body/data; other roles are not previewed.
