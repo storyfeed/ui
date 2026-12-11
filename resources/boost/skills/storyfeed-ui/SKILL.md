@@ -187,7 +187,8 @@ Vue provides these keys from `@/components/storyfeed/keys` (`app.provide()` or `
 | `FEED_ICONS` | app icons by glyph token, merged over the kit's map (re-copies keep them); Blade resolves `storyfeed::icons.{token}` views |
 | `FEED_DATES` | `{ timeZone?, year? }`: one IANA zone for every viewer, and `year` `'auto'` (default), `'always'` or `'never'`; Blade takes `timezone` and `year` props |
 | `FEED_FILE_LABELLER` | `({ name, mediaType }) => label or null` |
-| `FEED_MEDIA_OBJECT_PLACEMENT` | `'beside'` (default) or `'below'` |
+| `FEED_MEDIA_OBJECT_PLACEMENT` | `'beside'` (default), `'below'` or `'figure'` (no card; full-width picture under the subject, unclamped text); Blade's MediaObject takes `image-placement` |
+| `FEED_FILE_APPEARANCE` | `'text'` (default) or `'chip'` (bordered chip with a file icon); Blade's FileAttachment takes `appearance` |
 | `FEED_HEADLINE_TEXT` (React: `headlineText`) | `(text) => VNodeChild` (React: `ReactNode`) drawing headline text; see below |
 
 ```ts

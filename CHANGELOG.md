@@ -7,6 +7,18 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 - Vue: `EntityLink.vue`, `FeedGroup.vue`, `FeedHeadline.vue`, `FeedItem.vue`, `FeedMeta.vue`, `FeedStream.vue`, `body/CallToAction.vue`, `body/FileAttachment.vue`, `body/ItemList.vue`, `body/MediaObject.vue`, `body/Table.vue`, `body/index.ts`, `inlineCode.ts`, `slots.ts`, `useRelativeTime.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 - React: `EntityLink.tsx`, `FeedGroup.tsx`, `index.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 
+## Unreleased
+
+### Added
+
+- An opt-in figure posture for MediaObject, in all three kits: `figure` placement (Vue and React `FEED_MEDIA_OBJECT_PLACEMENT` or `imagePlacement`, Blade `image-placement="figure"`) drops the card and draws the subject, the picture at full width up to 18rem tall, the whole text, the footnote, then the files. Feeds that don't ask for it render as before.
+- An opt-in chip for FileAttachment bodies, in all three kits: `FEED_FILE_APPEARANCE: 'chip'` (Vue and React) or `appearance="chip"` (Blade, and a Vue or React prop) draws a bordered, muted chip with a file icon. The default muted line is unchanged.
+
+### Copied files changed
+
+- Vue: `body/FileAttachment.vue`, `body/MediaObject.vue`, `keys.ts`
+- React: `body/index.tsx`, `context.tsx`
+
 ## v0.18.5 - 2026-12-07
 
 ### Fixed

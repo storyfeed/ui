@@ -949,6 +949,36 @@ test('hosts can choose below placement for automatic MediaObject bodies', async 
     assert.doesNotMatch(html, /size-16/);
 });
 
+test('hosts can opt in to figure MediaObjects and file chips; the default keeps the card and line', async () => {
+    const keys = await server.ssrLoadModule('/resources/js/vue/keys.ts');
+    const { default: Component } = await server.ssrLoadModule('/resources/js/vue/FeedStream.vue');
+    const object = { ...photoEntity('/figure'), body: [{ $body: 'Storyfeed/Body/MediaObject', subject: 'Night market', content: 'Lanterns', footnote: 'Photo by Ada', image: 'preview', files: [{ href: '/f.tif', name: 'f.tif' }] }] };
+    const file = { ...entity, id: 'file', body: [{ $body: 'Storyfeed/Body/FileAttachment', name: 'layout.pdf', mediaType: 'application/pdf' }] };
+    const draw = async (provide = {}) => {
+        const app = createSSRApp({ render: () => h(Component, { items: [{ ...activity, object }, { ...activity, id: 'f', object: file }], grouped: false }) });
+        for (const [key, value] of Object.entries(provide)) app.provide(keys[key], value);
+        return renderToString(app);
+    };
+    const card = await draw();
+    assert.match(card, /class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3"/);
+    assert.match(card, /line-clamp-3/);
+    assert.match(card, /<p class="sf-file m-0 text-sm text-muted-foreground"[^>]*>layout\.pdf/);
+    assert.doesNotMatch(card, /<svg|max-h-72/);
+    const figure = await draw({ FEED_MEDIA_OBJECT_PLACEMENT: 'figure', FEED_FILE_APPEARANCE: 'chip' });
+    const root = figure.match(/class="(sf-media-object [^"]*)"/)[1];
+    assert.match(root, /\bmax-w-md\b/);
+    assert.doesNotMatch(root, /(^| )(rounded|border|bg-|p-3)/);
+    assert.doesNotMatch(figure, /line-clamp-3|sf-media-object__image/);
+    // The picture follows the subject at full width; order draws content, footnote and files after it.
+    assert.match(figure, /class="sf-media[^"]*mt-0! max-h-72 w-full! max-w-none! rounded-md! border border-border"[^>]*>(<!--.*?-->)?<img[^>]*src="\/figure"/);
+    assert.match(figure, /sf-prose order-2 mt-1\.5[^"]*sf-media-object__content/);
+    assert.match(figure, /sf-media-object__footnote order-3 mt-1/);
+    assert.match(figure, /sf-media-object__attachments order-4 mt-1\.5/);
+    assert.match(figure, /<p class="sf-file mx-0 -mt-0\.5 mb-0 inline-flex[^"]*border border-border bg-muted\/40[^"]*"[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>layout\.pdf/);
+    // A MediaObject's own file list stays a plain list.
+    assert.equal((figure.match(/<svg/g) ?? []).length, 1);
+});
+
 test('an Image body naming the icon slot draws as the linked thumbnail through host link and media seams', async () => {
     const { FEED_LINK, FEED_MEDIA } = await server.ssrLoadModule('/resources/js/vue/keys.ts');
     const { default: Component } = await server.ssrLoadModule('/resources/js/vue/FeedStream.vue');

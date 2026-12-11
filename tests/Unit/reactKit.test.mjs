@@ -865,6 +865,26 @@ test('MediaObject below follows prose; host placement applies to automatic bodie
     );
     assert.doesNotMatch(auto, /sf-media-object__image/);
 });
+test('figure MediaObjects and file chips are opt-in; the default keeps the card and line', () => {
+    const payload = { subject: 'Night market', content: 'Lanterns', footnote: 'Photo by Ada', image: 'preview', files: [{ href: '/f.tif', name: 'f.tif' }] };
+    const file = { payload: { name: 'layout.pdf', mediaType: 'application/pdf' } };
+    const card = raw('MediaObject', { payload, entityMedia: photo('/figure').media });
+    assert.match(card, /class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3"/);
+    assert.match(card, /line-clamp-3/);
+    assert.match(raw('FileAttachment', file), /^<p class="sf-file m-0 text-sm text-muted-foreground">layout\.pdf/);
+    const figure = raw('MediaObject', { payload, entityMedia: photo('/figure').media }, { FEED_MEDIA_OBJECT_PLACEMENT: 'figure' });
+    const root = figure.match(/class="(sf-media-object [^"]*)"/)[1];
+    assert.match(root, /\bmax-w-md\b/);
+    assert.doesNotMatch(root, /(^| )(rounded|border|bg-|p-3)/);
+    assert.doesNotMatch(figure, /line-clamp-3|sf-media-object__image/);
+    assert.match(figure, /class="sf-media[^"]*mt-0! max-h-72 w-full! max-w-none! rounded-md! border border-border"[^>]*><img[^>]*src="\/figure"/);
+    assert.match(figure, /sf-prose order-2 mt-1\.5[^"]*sf-media-object__content/);
+    assert.match(figure, /sf-media-object__footnote order-3 mt-1/);
+    assert.match(figure, /sf-media-object__attachments order-4 mt-1\.5/);
+    assert.doesNotMatch(figure, /<svg/);
+    for (const chip of [raw('FileAttachment', file, { FEED_FILE_APPEARANCE: 'chip' }), raw('FileAttachment', { ...file, appearance: 'chip' })])
+        assert.match(chip, /^<p class="sf-file mx-0 -mt-0\.5 mb-0 inline-flex[^"]*border border-border bg-muted\/40[^"]*"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>layout\.pdf/);
+});
 test('body and annotation render props receive activities and groups', () => {
     for (const item of [activity, group]) {
         const html = raw('FeedStream', {
