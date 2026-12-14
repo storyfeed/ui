@@ -7,6 +7,22 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 - Vue: `EntityLink.vue`, `FeedGroup.vue`, `FeedHeadline.vue`, `FeedItem.vue`, `FeedMeta.vue`, `FeedStream.vue`, `body/CallToAction.vue`, `body/FileAttachment.vue`, `body/ItemList.vue`, `body/MediaObject.vue`, `body/Table.vue`, `body/index.ts`, `inlineCode.ts`, `slots.ts`, `useRelativeTime.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 - React: `EntityLink.tsx`, `FeedGroup.tsx`, `index.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 
+## v0.20.0 - 2026-12-14
+
+### Changed
+
+- The Vue kit draws its icons from `@lucide/vue` instead of `lucide-vue-next`, which Lucide has deprecated in favour of `@lucide/vue`. Every glyph keeps its name and size. The SVGs keep their `lucide` and `lucide-{name}` classes but drop `lucide-{name}-icon`, and a dozen glyphs, among them `send`, `inbox`, `circle-check` and `star`, take Lucide's current drawings. `storyfeed:ui vue` and the install instructions now name `@lucide/vue`.
+
+### Upgrading
+
+- Vue apps swap the npm package: `npm uninstall lucide-vue-next && npm install @lucide/vue`.
+- Re-copy the kit: `php artisan storyfeed:ui vue --diff` (with the `--path` you installed to) shows the `FeedIcon.vue` change, whose only edit is its import, now `from '@lucide/vue'`. Merge it by hand, or run `php artisan storyfeed:ui vue --force` if you haven't customised your copy. Any other file of yours that imports `lucide-vue-next` needs the same one-line change.
+- React and Blade apps have nothing to do.
+
+### Copied files changed
+
+- Vue: `FeedIcon.vue`
+
 ## v0.19.0 - 2026-12-11
 
 ### Added

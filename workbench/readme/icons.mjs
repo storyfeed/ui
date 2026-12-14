@@ -1,7 +1,7 @@
 // The glyphs the README world maps its verbs to, from Lucide, the set the Vue and React kits draw.
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { Activity, Eye, FileCheck, Image, Ticket, UserPlus } from 'lucide-vue-next';
+import { Activity, Eye, FileCheck, Image, Ticket, UserPlus } from '@lucide/vue';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 await mkdir('build/readme', { recursive: true });
