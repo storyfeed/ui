@@ -101,7 +101,7 @@ invert and code needs a dark surface in both themes.
 
   app.provide(FEED_HEADLINE_TEXT, inlineCode);
   ```
-- `MediaObject.vue` accepts `image-placement="beside|below"`. Beside is the
+- `MediaObject.vue` accepts `image-placement="beside|below|figure"`. Beside is the
   compact picture beside the text, which keeps its shape: an `icon` is a 4rem square;
   a picture with a declared `width` and `height` is 4rem tall at its own ratio, clamped between 1:1 and 2:1 (cropped only beyond that); one without shows whole at 6rem wide, up to 8rem tall. On a narrow card the picture stacks above the text.
   Below draws the photograph after the prose at its normal

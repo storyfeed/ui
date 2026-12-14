@@ -85,8 +85,8 @@ All provider names retain the Vue seams' meaning:
 - `FEED_FILE_LABELLER`: receives `{ name, mediaType }` and returns a label or null.
   Null uses the shared MIME map, then the MIME string. Names always remain visible;
   size uses decimal units. No extension guessing.
-- `FEED_MEDIA_OBJECT_PLACEMENT`: `'beside'` (a compact picture beside the text) or
-  `'below'` (picture after prose). Beside, a picture keeps its shape: an `icon` is a 4rem square; a picture with a declared `width` and `height` is 4rem tall at its own ratio, clamped between 1:1 and 2:1 (cropped only beyond that); one without shows whole at 6rem wide, up to 8rem tall. On a narrow card the picture stacks above the text.
+- `FEED_MEDIA_OBJECT_PLACEMENT`: `'beside'` (a compact picture beside the text),
+  `'below'` (picture after prose) or `'figure'` (see below). Beside, a picture keeps its shape: an `icon` is a 4rem square; a picture with a declared `width` and `height` is 4rem tall at its own ratio, clamped between 1:1 and 2:1 (cropped only beyond that); one without shows whole at 6rem wide, up to 8rem tall. On a narrow card the picture stacks above the text.
   `'figure'` drops the card: subject, the picture at full width (up to 18rem
   tall), the whole text, the footnote, then the files.
   The `MediaObject` component's `imagePlacement` prop takes precedence.
