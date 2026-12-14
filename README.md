@@ -63,7 +63,7 @@ Copy the Vue 3 kit into your app:
 
 ```bash
 php artisan storyfeed:ui vue
-npm install lucide-vue-next micromark micromark-extension-gfm-autolink-literal micromark-extension-gfm-strikethrough micromark-extension-gfm-table micromark-extension-gfm-task-list-item sanitize-html
+npm install @lucide/vue micromark micromark-extension-gfm-autolink-literal micromark-extension-gfm-strikethrough micromark-extension-gfm-table micromark-extension-gfm-task-list-item sanitize-html
 npm install -D @tailwindcss/typography
 ```
 

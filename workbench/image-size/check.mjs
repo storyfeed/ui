@@ -11,7 +11,7 @@ import { createSSRApp, h as vh } from 'vue';
 import { renderToString as vr } from 'vue/server-renderer';
 import { createElement as rh } from 'react';
 import { renderToString as rr } from 'react-dom/server';
-const server = await createServer({ configFile:false, plugins:[vue()], esbuild:{jsx:'automatic'}, optimizeDeps:{noDiscovery:true}, server:{middlewareMode:true,hmr:false}, appType:'custom', ssr:{external:['vue','vue/server-renderer','react','react/jsx-runtime','react-dom/server','lucide-react','lucide-vue-next']} });
+const server = await createServer({ configFile:false, plugins:[vue()], esbuild:{jsx:'automatic'}, optimizeDeps:{noDiscovery:true}, server:{middlewareMode:true,hmr:false}, appType:'custom', ssr:{external:['vue','vue/server-renderer','react','react/jsx-runtime','react-dom/server','lucide-react','@lucide/vue']} });
 const browser = await chromium.launch({ headless:true });
 try {
     const { default: VFeed } = await server.ssrLoadModule('/resources/js/vue/FeedStream.vue');

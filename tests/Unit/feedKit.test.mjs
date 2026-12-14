@@ -13,7 +13,7 @@ const server = await createServer({
     optimizeDeps: { noDiscovery: true, include: [] },
     server: { middlewareMode: true, hmr: false },
     appType: 'custom',
-    ssr: { external: ['vue', 'vue/server-renderer', 'lucide-vue-next'] },
+    ssr: { external: ['vue', 'vue/server-renderer', '@lucide/vue'] },
 });
 after(() => server.close());
 const structural = html => html.replace(/ class="([^"]*)"/g, (_, classes) => {

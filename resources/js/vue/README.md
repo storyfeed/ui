@@ -13,7 +13,7 @@ Apps that pass `items` or keep their own list read each page with
 Install its dependencies:
 
 ```bash
-npm install lucide-vue-next micromark micromark-extension-gfm-autolink-literal micromark-extension-gfm-strikethrough micromark-extension-gfm-table micromark-extension-gfm-task-list-item sanitize-html
+npm install @lucide/vue micromark micromark-extension-gfm-autolink-literal micromark-extension-gfm-strikethrough micromark-extension-gfm-table micromark-extension-gfm-task-list-item sanitize-html
 npm install -D @tailwindcss/typography
 ```
 
