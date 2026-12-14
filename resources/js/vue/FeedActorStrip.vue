@@ -27,7 +27,7 @@ defineEmits<{ toggle: [] }>()
             v-if="overflow && toggle"
             type="button"
             data-sf-toggle
-            :aria-label="toggle.label"
+            :aria-label="`+${overflow}, ${toggle.label}`"
             :aria-expanded="toggle.expanded"
             :aria-controls="toggle.controls"
             class="sf-actor-strip__more -ml-0.25 flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 py-0 text-[length:--spacing(2.5)] font-semibold text-muted-foreground ring-2 ring-background select-none cursor-pointer border-0 font-[inherit] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
