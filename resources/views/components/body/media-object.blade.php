@@ -6,6 +6,8 @@
     feed is read, so the picture is always the current one. It may instead be
     an image the body stores itself: {src, alt, width, height}.
     The supplied subject titles the card independently of the headline.
+    `image-placement` is beside (default), below, or figure: no card, the
+    subject, a full-width picture, unclamped content, footnote, then files.
 --}}
 @props(['body', 'entity' => null, 'mediaRenderer' => null, 'imagePlacement' => 'beside'])
 
@@ -45,16 +47,17 @@
         $ratio !== null => ['sf-media-object__image h-16 w-[calc(--spacing(16)*var(--sf-picture-ratio))] flex-none', 'mt-0! size-full! max-w-none! aspect-auto! rounded-md! [&_img]:size-full! [&_img]:max-w-none! [&_img]:max-h-none! [&_img]:object-cover!'],
         default => ['sf-media-object__image w-24 flex-none', 'mt-0! w-full! max-w-none! rounded-md! [&_img]:h-auto! [&_img]:max-h-32 [&_img]:object-contain!'],
     };
+    $figure = $imagePlacement === 'figure';
     $files = collect($body['files'] ?? [])->filter(fn ($file) => is_array($file) && filled($file['href'] ?? null));
 @endphp
 @if ($subject || filled($body['content'] ?? null) || is_array($picture) || $files->isNotEmpty())
-<div {{ $attributes->class('sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3') }}>
+<div {{ $attributes->class($figure ? 'sf-media-object mt-0 flex min-w-0 max-w-md flex-wrap items-start gap-3' : 'sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3') }}>
 @if (is_array($picture) && $imagePlacement === 'beside')
         <div class="{{ $frame }}" @if ($ratio !== null) style="--sf-picture-ratio: {{ $ratio }}" @endif><x-storyfeed::media :image="$picture" :renderer="$mediaRenderer" :class="$frameMedia" /></div>
 @endif
-    <div class="sf-media-object__body flex min-w-0 flex-[1_1_--spacing(48)] flex-col gap-1 [overflow-wrap:anywhere]">
+    <div class="{{ $figure ? 'sf-media-object__body flex min-w-0 flex-[1_1_--spacing(48)] flex-col gap-0 [overflow-wrap:anywhere]' : 'sf-media-object__body flex min-w-0 flex-[1_1_--spacing(48)] flex-col gap-1 [overflow-wrap:anywhere]' }}">
 @if ($subject)
-            <p class="sf-media-object__subject m-0 text-sm font-semibold text-foreground">
+            <p class="{{ $figure ? 'sf-media-object__subject mt-0 mb-1 text-sm font-semibold text-foreground' : 'sf-media-object__subject m-0 text-sm font-semibold text-foreground' }}">
 @if ($subject['href'])<a href="{{ $subject['href'] }}" data-sf-media-object-link {{ (new \Illuminate\View\ComponentAttributeBag($subject['attributes']))->class('relative inline-block py-[max(0px,calc(12px-0.5lh))] -my-[max(0px,calc(12px-0.5lh))] text-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring') }}>{{ $subject['label'] }}</a>
 @else{{ $subject['label'] }}
 @endif
@@ -62,14 +65,17 @@
 @endif
 
 @if (filled($body['content'] ?? null))
-            <p class="sf-prose m-0 text-sm leading-[1.6] whitespace-pre-wrap sf-media-object__content line-clamp-3 text-muted-foreground">{{ $body['content'] }}</p>
+            <p class="{{ $figure ? 'sf-prose order-2 mt-1.5 mb-0 text-sm leading-[1.6] whitespace-pre-wrap sf-media-object__content text-muted-foreground' : 'sf-prose m-0 text-sm leading-[1.6] whitespace-pre-wrap sf-media-object__content line-clamp-3 text-muted-foreground' }}">{{ $body['content'] }}</p>
 @endif
 
 @if (is_array($picture) && $imagePlacement === 'below')
             <x-storyfeed::media :image="$picture" :renderer="$mediaRenderer" />
         @endif
+@if (is_array($picture) && $figure)
+            <x-storyfeed::media :image="$picture" :renderer="$mediaRenderer" class="mt-0! max-h-72 w-full! max-w-none! rounded-md! border border-border" />
+@endif
 @if ($files->isNotEmpty())
-        <ul class="sf-media-object__attachments mt-0.5 mb-0 flex list-none flex-col gap-[max(--spacing(0.5),calc(25px-1lh))] p-0 text-sm">
+        <ul class="{{ $figure ? 'sf-media-object__attachments order-4 mt-1.5 mb-0 flex list-none flex-col gap-[max(--spacing(0.5),calc(25px-1lh))] p-0 text-sm' : 'sf-media-object__attachments mt-0.5 mb-0 flex list-none flex-col gap-[max(--spacing(0.5),calc(25px-1lh))] p-0 text-sm' }}">
 @foreach ($files as $file)
             <li class="sf-file m-0 text-sm text-muted-foreground"><a class="relative inline-block py-[max(0px,calc(12px-0.5lh))] -my-[max(0px,calc(12px-0.5lh))] font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring" href="{{ $file['href'] }}">{{ $file['name'] ?? $file['href'] }}</a>
 @if (filled($file['mediaType'] ?? null)) · {{ $file['mediaType'] }}
@@ -79,7 +85,7 @@
 @endif
 
 @if ($footnote)
-            <p class="sf-media-object__footnote mt-0.5 mb-0 text-xs leading-[1.6] text-muted-foreground">
+            <p class="{{ $figure ? 'sf-media-object__footnote order-3 mt-1 mb-0 text-xs leading-[1.6] text-muted-foreground' : 'sf-media-object__footnote mt-0.5 mb-0 text-xs leading-[1.6] text-muted-foreground' }}">
 @if ($footnote['href'])<a href="{{ $footnote['href'] }}" {{ (new \Illuminate\View\ComponentAttributeBag($footnote['attributes']))->class('relative inline-block py-[max(0px,calc(12px-0.5lh))] -my-[max(0px,calc(12px-0.5lh))] font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring') }}>{{ $footnote['label'] }}</a>
 @else{{ $footnote['label'] }}
 @endif

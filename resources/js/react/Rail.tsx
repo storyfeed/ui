@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { FeedEntity } from '../shared/types';
 import type { Rail as RailConfig, RailName } from '../shared/rail';
-import { rail as parseRail, railFor, withoutSecondary } from '../shared/rail';
+import { leading, rail as parseRail, railFor, withoutSecondary } from '../shared/rail';
 import EntityAvatar from './EntityAvatar';
 import FeedIcon from './FeedIcon';
 export default function Rail({
@@ -9,6 +9,7 @@ export default function Rail({
     glyph,
     intent,
     rail,
+    lead,
     dense = false,
     line = true,
     marker,
@@ -17,13 +18,16 @@ export default function Rail({
     glyph: string | null;
     intent?: string | null;
     rail?: RailConfig | RailName | null;
+    /** The row's own payload `rail`: 'actor' | 'activity' leads the disc. */
+    lead?: string | null;
     dense?: boolean;
     line?: boolean;
     /** Replaces the disc and badge when not undefined. */
     marker?: ReactNode;
 }) {
-    const configured = parseRail(
-        rail ?? (dense ? 'activity-only' : 'actor-only'),
+    const configured = leading(
+        parseRail(rail ?? (dense ? 'activity-only' : 'actor-only')),
+        lead,
     );
     const slots = railFor(dense ? withoutSecondary(configured) : configured, {
         actors: faces.length,

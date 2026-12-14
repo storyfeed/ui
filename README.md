@@ -63,7 +63,7 @@ Copy the Vue 3 kit into your app:
 
 ```bash
 php artisan storyfeed:ui vue
-npm install lucide-vue-next micromark micromark-extension-gfm-autolink-literal micromark-extension-gfm-strikethrough micromark-extension-gfm-table micromark-extension-gfm-task-list-item sanitize-html
+npm install @lucide/vue micromark micromark-extension-gfm-autolink-literal micromark-extension-gfm-strikethrough micromark-extension-gfm-table micromark-extension-gfm-task-list-item sanitize-html
 npm install -D @tailwindcss/typography
 ```
 
@@ -133,7 +133,7 @@ export default function History({ feed }: { feed: FeedPagePayload | FeedPayload 
 
 Function components work with Inertia 2/3's React adapter and the Laravel React
 starter kit. `FeedProvider` supplies the `FEED_LINK`, `FEED_BODIES`, `FEED_COMPONENTS`, `FEED_NOW`,
-`FEED_FILE_LABELLER` and `FEED_MEDIA_OBJECT_PLACEMENT` seams, and the
+`FEED_FILE_LABELLER`, `FEED_FILE_APPEARANCE` and `FEED_MEDIA_OBJECT_PLACEMENT` seams, and the
 `headlineText` option ([Headline text](#headline-text)). `body`, `annotations`
 and `time` render props replace Vue slots. Groups use native `<details>`.
 The initial SSR/hydration render uses stable ISO dates; after mount, labels
@@ -451,6 +451,10 @@ zone for days, the timestamp ladder, its absolute hover title and time ranges.
 timestamps alike), `always` or `never`; Vue and React take both as `FEED_DATES`.
 Timestamps are rendered on the server; the host owns any live refresh.
 
+A row can lead with its own fact: when its payload carries `rail: 'actor'` or
+`rail: 'activity'` (core's `->rail()` on a verb), that fact takes the disc, and
+the feed's rail still decides whether a badge shows.
+
 An activity recorded with a time range (`->startsAt()` / `->endsAt()`, core
 0.17) shows it on the meta line after the time, in all three kits:
 "30 Sep – 9 Oct 2026", collapsed to "1 – 9 Oct 2026" within a month and
@@ -651,14 +655,19 @@ payloads never supply callbacks. Body text itself is escaped or sanitized.
 Filament can use these seams for its icons, timestamp refresh and lightbox
 (the `media` callback reaches Image and MediaObject bodies as well as sample
 tiles; `form` can override an entire body). Standalone MediaObject also accepts
-`image-placement="beside|below"`; beside is the default in both kits. Beside
+`image-placement="beside|below|figure"`; beside is the default in every kit.
+`figure` drops the card for a photograph: the subject, the picture at full
+width (up to 18rem tall), the whole text, the footnote, then the files. Beside
 the text, a card picture keeps its shape: an `icon` is a 4rem square; a picture with a declared `width` and `height` is 4rem tall at its own ratio, clamped between 1:1 and 2:1 (cropped only beyond that); one without shows whole at 6rem wide, up to 8rem tall. On a narrow card the picture stacks above the text.
 FileAttachment always shows its supplied name and formats decimal byte sizes
 (21 MB, 76 KB). Built-in MIME labels include PDF, images, Word and CSV
 (`Spreadsheet (CSV)`). The `fileLabel` callback overrides those labels, with
 null falling back to the MIME map and then the supplied MIME string. The
 standalone file component accepts `labeller`; `<x-storyfeed::body>` accepts
-`file-labeller`. No extension-based guessing or payload changes occur.
+`file-labeller`. No extension-based guessing or payload changes occur. The
+standalone file component's `appearance="chip"` draws a bordered chip with a
+file icon in place of the muted line. Vue and React take both postures for a
+whole feed from `FEED_MEDIA_OBJECT_PLACEMENT` and `FEED_FILE_APPEARANCE`.
 
 **Links.** Core 0.17 gives an entity one `link`, `{href, modal, attributes}`,
 in place of `url`, `modal` and `attributes`, and gives links inside bodies the

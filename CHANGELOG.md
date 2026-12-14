@@ -7,6 +7,102 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 - Vue: `EntityLink.vue`, `FeedGroup.vue`, `FeedHeadline.vue`, `FeedItem.vue`, `FeedMeta.vue`, `FeedStream.vue`, `body/CallToAction.vue`, `body/FileAttachment.vue`, `body/ItemList.vue`, `body/MediaObject.vue`, `body/Table.vue`, `body/index.ts`, `inlineCode.ts`, `slots.ts`, `useRelativeTime.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 - React: `EntityLink.tsx`, `FeedGroup.tsx`, `index.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 
+## v0.20.1 - 2026-12-14
+
+### Fixed
+
+- A group's "+N" tile in the media strip and "+N" chip in the actor strip are named for what they show, in all three kits: "+3, Show all 6" instead of "Show all 6". Voice-control users can now say "click plus three" to open the group, and axe's `label-content-name-mismatch` rule (WCAG 2.5.3, Label in Name) passes. A static group's tile keeps its "3 more" name.
+
+### Copied files changed
+
+- Vue: `FeedActorStrip.vue`, `FeedMediaStrip.vue`
+- React: `FeedActorStrip.tsx`, `FeedMediaStrip.tsx`
+
+## v0.20.0 - 2026-12-14
+
+### Changed
+
+- The Vue kit draws its icons from `@lucide/vue` instead of `lucide-vue-next`, which Lucide has deprecated in favour of `@lucide/vue`. Every glyph keeps its name and size. The SVGs keep their `lucide` and `lucide-{name}` classes but drop `lucide-{name}-icon`, and a dozen glyphs, among them `send`, `inbox`, `circle-check` and `star`, take Lucide's current drawings. `storyfeed:ui vue` and the install instructions now name `@lucide/vue`.
+
+### Upgrading
+
+- Vue apps swap the npm package: `npm uninstall lucide-vue-next && npm install @lucide/vue`.
+- Re-copy the kit: `php artisan storyfeed:ui vue --diff` (with the `--path` you installed to) shows the `FeedIcon.vue` change, whose only edit is its import, now `from '@lucide/vue'`. Merge it by hand, or run `php artisan storyfeed:ui vue --force` if you haven't customised your copy. Any other file of yours that imports `lucide-vue-next` needs the same one-line change.
+- React and Blade apps have nothing to do.
+
+### Copied files changed
+
+- Vue: `FeedIcon.vue`
+
+## v0.19.0 - 2026-12-11
+
+### Added
+
+- An opt-in figure posture for MediaObject, in all three kits: `figure` placement (Vue and React `FEED_MEDIA_OBJECT_PLACEMENT` or `imagePlacement`, Blade `image-placement="figure"`) drops the card and draws the subject, the picture at full width up to 18rem tall, the whole text, the footnote, then the files. Feeds that don't ask for it render as before.
+- An opt-in chip for FileAttachment bodies, in all three kits: `FEED_FILE_APPEARANCE: 'chip'` (Vue and React) or `appearance="chip"` (Blade, and a Vue or React prop) draws a bordered, muted chip with a file icon. The default muted line is unchanged.
+
+### Copied files changed
+
+- Vue: `body/FileAttachment.vue`, `body/MediaObject.vue`, `keys.ts`
+- React: `body/index.tsx`, `context.tsx`
+
+## v0.18.5 - 2026-12-07
+
+### Fixed
+
+- FeedPlayer holds a row whose body sits on its location for `bodyMs`, like object, target and result bodies.
+- FeedPlayer's typing face and dots carry `data-typing-face` and `data-typing-dots`, so app tests needn't pin class names.
+
+### Copied files changed
+
+- Vue: `FeedPlayer.vue`
+
+## v0.18.4 - 2026-12-07
+
+### Fixed
+
+- An inline fact with no value shows its placeholder instead of "null" or a blank, in all three kits.
+- FeedPlayer reveals a row left hidden when playback pauses, scrolls or changes speed mid-arrival, and its shortcuts leave controls and text fields alone.
+
+### Copied files changed
+
+- Vue: `FeedPlayer.vue`, `body/KeyValue.vue`
+- React: `body/index.tsx`
+
+## v0.18.3 - 2026-12-07
+
+### Added
+
+- `FEED_ICONS` (Vue and React): app icons by glyph token, merged over the kit's map, so a re-copy with `--force` keeps them. Blade already resolves `storyfeed::icons.{token}` views.
+
+### Copied files changed
+
+- Vue: `FeedIcon.vue`, `keys.ts`
+- React: `FeedIcon.tsx`, `context.tsx`
+
+## v0.18.2 - 2026-12-07
+
+### Fixed
+
+- Installs with storyfeed/storyfeed 0.31, which carries the per-row `rail` lead.
+- A featured role whose body the row draws (a visit drawn as the row's card) no longer repeats on the meta line, in all three kits.
+
+### Copied files changed
+
+- Vue: `shared/meta.ts`
+- React: `shared/meta.ts`
+
+## v0.18.1 - 2026-12-07
+
+### Added
+
+- A row's own `rail` (`'actor'` or `'activity'`, from core's per-verb `->rail()`, storyfeed/storyfeed#300) wins over the feed's rail for the disc, keeping the feed's badge choice, in all three kits. FeedPlayer's typing face lands on the disc of an actor-led row.
+
+### Copied files changed
+
+- Vue: `FeedGroup.vue`, `FeedItem.vue`, `FeedPlayer.vue`, `shared/rail.ts`
+- React: `FeedGroup.tsx`, `FeedItem.tsx`, `Rail.tsx`, `shared/rail.ts`
+
 ## v0.18.0 - 2026-12-07
 
 ### Added

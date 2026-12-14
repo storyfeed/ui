@@ -28,7 +28,7 @@ const server = await createServer({
         external: [
             'vue',
             'vue/server-renderer',
-            'lucide-vue-next',
+            '@lucide/vue',
             'react',
             'react/jsx-runtime',
             'lucide-react',

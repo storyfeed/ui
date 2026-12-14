@@ -14,7 +14,7 @@ import FeedMeta from './FeedMeta.vue';
 import FeedMedia from './FeedMedia.vue';
 import { entityLink } from '../shared/link';
 import { featuredOf } from '../shared/strip';
-import { rail as parseRail, railFor, withoutSecondary } from '../shared/rail';
+import { leading, rail as parseRail, railFor, withoutSecondary } from '../shared/rail';
 import type { Rail, RailName } from '../shared/rail';
 import { FeedHeadRow } from './slots';
 import type { ActivityNode } from '../shared/types';
@@ -70,11 +70,13 @@ const reading = computed(() =>
  * the same rail without its badge, not a fifth configuration.
  */
 const resolved = computed<Rail>(() => {
+    const lead = (props.item as any).rail;
+
     if (props.rail === null) {
-        return parseRail(props.dense ? 'activity-only' : 'actor-only');
+        return leading(parseRail(props.dense ? 'activity-only' : 'actor-only'), lead);
     }
 
-    const asked = parseRail(props.rail);
+    const asked = leading(parseRail(props.rail), lead);
 
     return props.dense ? withoutSecondary(asked) : asked;
 });

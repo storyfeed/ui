@@ -25,12 +25,18 @@ const props = defineProps<{
     entityUrl?: string | null
     entityLink?: ResolvedLink | null
     entityMedia?: Record<string, any> | null
-    imagePlacement?: 'beside' | 'below'
+    imagePlacement?: 'beside' | 'below' | 'figure'
 }>()
 
 const linkComponent = inject(FEED_LINK, 'a')
 const defaultPlacement = inject(FEED_MEDIA_OBJECT_PLACEMENT, 'beside')
 const placement = computed(() => props.imagePlacement ?? defaultPlacement)
+/**
+ * A figure drops the card: subject, full-width picture, unclamped content,
+ * footnote, files. The picture keeps the below position in the markup and
+ * `order` draws the text after it.
+ */
+const figure = computed(() => placement.value === 'figure')
 
 const subject = computed(() => {
     const value = props.payload.subject
@@ -70,28 +76,28 @@ const footnote = computed(() => {
         <component :is="linkComponent" v-if="footnote.link" v-bind="linkProps(footnote.link, linkComponent)" class="relative inline-block py-[max(0px,calc(12px-0.5lh))] -my-[max(0px,calc(12px-0.5lh))] font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring">{{ footnote.label }}</component>
         <template v-else>{{ footnote.label }}</template>
     </p>
-    <div v-else-if="subject || payload.content || picture || files.length" class="sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3">
+    <div v-else-if="subject || payload.content || picture || files.length" :class="figure ? 'sf-media-object mt-0 flex min-w-0 max-w-md flex-wrap items-start gap-3' : 'sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3'">
         <div v-if="picture && placement === 'beside'" :class="frame.wrapper" :style="shape.shape === 'ratio' ? { '--sf-picture-ratio': shape.ratio } : undefined">
             <FeedMedia :image="picture" :class="frame.media" />
         </div>
-        <div class="sf-media-object__body flex min-w-0 flex-[1_1_--spacing(48)] flex-col gap-1 [overflow-wrap:anywhere]">
-            <p v-if="subject" class="sf-media-object__subject m-0 text-sm font-semibold text-foreground">
+        <div :class="figure ? 'sf-media-object__body flex min-w-0 flex-[1_1_--spacing(48)] flex-col gap-0 [overflow-wrap:anywhere]' : 'sf-media-object__body flex min-w-0 flex-[1_1_--spacing(48)] flex-col gap-1 [overflow-wrap:anywhere]'">
+            <p v-if="subject" :class="figure ? 'sf-media-object__subject mt-0 mb-1 text-sm font-semibold text-foreground' : 'sf-media-object__subject m-0 text-sm font-semibold text-foreground'">
                 <component :is="linkComponent" v-if="subject.link" v-bind="linkProps(subject.link, linkComponent)" data-sf-media-object-link class="relative inline-block py-[max(0px,calc(12px-0.5lh))] -my-[max(0px,calc(12px-0.5lh))]">{{ subject.label }}</component>
                 <template v-else>{{ subject.label }}</template>
             </p>
 
-            <p v-if="payload.content" class="sf-prose m-0 text-sm leading-[1.6] whitespace-pre-wrap sf-media-object__content line-clamp-3 text-muted-foreground">{{ payload.content }}</p>
+            <p v-if="payload.content" :class="figure ? 'sf-prose order-2 mt-1.5 mb-0 text-sm leading-[1.6] whitespace-pre-wrap sf-media-object__content text-muted-foreground' : 'sf-prose m-0 text-sm leading-[1.6] whitespace-pre-wrap sf-media-object__content line-clamp-3 text-muted-foreground'">{{ payload.content }}</p>
 
-            <FeedMedia v-if="picture && placement === 'below'" :image="picture" />
+            <FeedMedia v-if="picture && (placement === 'below' || figure)" :image="picture" :class="figure ? 'mt-0! max-h-72 w-full! max-w-none! rounded-md! border border-border' : undefined" />
 
-            <ul v-if="files.length" class="sf-media-object__attachments mt-0.5 mb-0 flex list-none flex-col gap-[max(--spacing(0.5),calc(25px-1lh))] p-0 text-sm">
+            <ul v-if="files.length" :class="figure ? 'sf-media-object__attachments order-4 mt-1.5 mb-0 flex list-none flex-col gap-[max(--spacing(0.5),calc(25px-1lh))] p-0 text-sm' : 'sf-media-object__attachments mt-0.5 mb-0 flex list-none flex-col gap-[max(--spacing(0.5),calc(25px-1lh))] p-0 text-sm'">
             <li v-for="(file, i) in files ?? []" :key="i" class="sf-file m-0 text-sm text-muted-foreground">
                 <component :is="linkComponent" :href="file.href" class="relative inline-block py-[max(0px,calc(12px-0.5lh))] -my-[max(0px,calc(12px-0.5lh))]">{{ file.name ?? file.href }}</component>
                 <span v-if="file.mediaType"> · {{ file.mediaType }}</span>
             </li>
             </ul>
 
-            <p v-if="footnote" class="sf-media-object__footnote mt-0.5 mb-0 text-xs leading-[1.6] text-muted-foreground">
+            <p v-if="footnote" :class="figure ? 'sf-media-object__footnote order-3 mt-1 mb-0 text-xs leading-[1.6] text-muted-foreground' : 'sf-media-object__footnote mt-0.5 mb-0 text-xs leading-[1.6] text-muted-foreground'">
                 <component :is="linkComponent" v-if="footnote.link" v-bind="linkProps(footnote.link, linkComponent)" class="relative inline-block py-[max(0px,calc(12px-0.5lh))] -my-[max(0px,calc(12px-0.5lh))]">{{ footnote.label }}</component>
                 <template v-else>{{ footnote.label }}</template>
             </p>

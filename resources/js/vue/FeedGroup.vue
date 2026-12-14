@@ -9,7 +9,7 @@ import FeedMediaStrip from './FeedMediaStrip.vue';
 import FeedMeta from './FeedMeta.vue';
 import { actorStrip } from '../shared/actors';
 import { strip as stripOf } from '../shared/strip';
-import { rail as parseRail, railFor } from '../shared/rail';
+import { leading, rail as parseRail, railFor } from '../shared/rail';
 import type { Rail, RailName } from '../shared/rail';
 import { FeedHeadRow } from './slots';
 import type { GroupNode, FeedSingularRole } from '../shared/types';
@@ -34,7 +34,7 @@ const props = withDefaults(
 
 /** See `FeedItem` for why an unasked-for rail is `actor-only` here. */
 const resolved = computed<Rail>(() =>
-    parseRail(props.rail === null ? 'actor-only' : props.rail),
+    leading(parseRail(props.rail === null ? 'actor-only' : props.rail), (props.item as any).rail),
 );
 
 // A group's faces come from its sample, at most two, drawn as a diagonal pair:

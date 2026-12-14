@@ -63,9 +63,9 @@ function cycleSpeed() {
     schedule();
 }
 
-// A row's body lives on the entity it shows (object, target, result, or a group's first sample), not on the row itself.
+// A row's body lives on the entity it shows (object, target, result, location, or a group's first sample), not on the row itself.
 const hasBody = (row: any): boolean =>
-    [row?.object, row?.target, row?.result, row?.sample?.objects?.[0]].some(
+    [row?.object, row?.target, row?.result, row?.location, row?.sample?.objects?.[0]].some(
         (entity) => entity?.body?.length > 0,
     );
 const hold = () =>
@@ -124,7 +124,7 @@ async function beginTyping() {
     }
 
     const lr = l.getBoundingClientRect();
-    const dr = row.querySelector('.sf-icon')!.getBoundingClientRect();
+    const dr = row.querySelector('.sf-rail__disc > :first-child')!.getBoundingClientRect();
     const hr = row.querySelector('.sf-headline')!.getBoundingClientRect();
     typing.value = {
         icon: human ? icon : undefined,
@@ -167,10 +167,11 @@ function resolveTyping() {
             }),
         );
     } else {
-        const disc = row.querySelector<HTMLElement>('.sf-icon')!;
-        const badge = row.querySelector<HTMLElement>(
-            '.sf-rail__disc .sf-avatar--badge, .sf-rail__disc .sf-badge',
-        );
+        const disc = row.querySelector<HTMLElement>('.sf-rail__disc > :first-child')!;
+        // The face glides to wherever the row draws its actor: the disc itself on an actor-led row (payload `rail`), else the badge.
+        const badge = disc.classList.contains('sf-avatar')
+            ? disc
+            : row.querySelector<HTMLElement>('.sf-rail__disc .sf-avatar--badge, .sf-rail__disc .sf-badge');
         disc.animate(
             face
                 ? [
@@ -243,6 +244,11 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 function schedule() {
     clearTimeout(timer);
 
+    // A pause, scroll or speed change mid-anticipation drops the resolve callback, so reveal the pending row now.
+    if (hidden.length) {
+        cancelTyping();
+    }
+
     if (!playing.value) {
         return;
     }
@@ -296,6 +302,11 @@ function go(n: number) {
 function onKey(e: KeyboardEvent) {
     // Inside the feed window the keys scroll it, as in any scroller; the player keys work everywhere else.
     if (feed.value?.contains(e.target as Node)) {
+        return;
+    }
+
+    // Controls, text fields and anything editable keep their own keys.
+    if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select, button, [contenteditable]:not([contenteditable="false"])')) {
         return;
     }
 
@@ -456,12 +467,14 @@ const DOT =
                 <template v-if="typing">
                     <img
                         v-if="typing.icon"
+                        data-typing-face
                         class="typing-face absolute top-[var(--y)] left-[var(--x)] z-40 size-[var(--s)] origin-top-left animate-typing-in rounded-full object-cover motion-reduce:animate-none"
                         :src="typing.icon"
                         alt=""
                         :style="{ '--x': `${typing.disc.x}px`, '--y': `${typing.disc.y}px`, '--s': `${typing.disc.s}px` }"
                     />
                     <span
+                        data-typing-dots
                         class="typing-dots absolute top-[var(--y)] left-[var(--x)] z-40 inline-flex origin-left animate-typing-in gap-1 rounded-full bg-[color-mix(in_oklab,var(--foreground)_8%,transparent)] px-3 py-2 motion-reduce:animate-none"
                         role="status"
                         :aria-label="`${typing.label} is adding an update`"

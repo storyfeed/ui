@@ -13,7 +13,7 @@ Apps that pass `items` or keep their own list read each page with
 Install its dependencies:
 
 ```bash
-npm install lucide-vue-next micromark micromark-extension-gfm-autolink-literal micromark-extension-gfm-strikethrough micromark-extension-gfm-table micromark-extension-gfm-task-list-item sanitize-html
+npm install @lucide/vue micromark micromark-extension-gfm-autolink-literal micromark-extension-gfm-strikethrough micromark-extension-gfm-table micromark-extension-gfm-task-list-item sanitize-html
 npm install -D @tailwindcss/typography
 ```
 
@@ -47,6 +47,11 @@ Glyph intent is preserved as `data-sf-intent`. A disc colours the intents
 `neutral` (foreground); any other intent stays uncoloured. Edit `FeedIcon.vue`
 to change the colours or map your app's own intents. The rail line takes
 `--sf-rail` (default: the `border` token).
+
+A row can lead with its own fact: when its payload carries `rail: 'actor'` or
+`rail: 'activity'` (core's `->rail()` on a verb), that fact takes the disc, and
+the feed's rail still decides whether a badge shows.
+
 Verbatim code has a `dark:` override because foreground/background tokens
 invert and code needs a dark surface in both themes.
 
@@ -58,6 +63,9 @@ invert and code needs a dark surface in both themes.
 - Provide `FEED_NOW` with a millisecond timestamp for deterministic SSR/static
   rendering. Otherwise the calendar ladder updates after mount. Dates keep
   machine-readable datetimes, absolute hover titles and the `#time` slot.
+- Provide `FEED_ICONS` with a map of glyph tokens to icon components, such as
+  `{ truck: Truck }`. It merges over the kit's own map (an app token with the
+  same name wins), so a re-copy with `--force` keeps your icons.
 - Provide `FEED_DATES` with `{ timeZone?, year? }`. `timeZone` (an IANA name
   such as `'America/Toronto'`) fixes day labels, timestamps and hover titles to
   one zone for every viewer; unset, each viewer's own zone is used. `year` is
@@ -99,6 +107,12 @@ invert and code needs a dark surface in both themes.
   Below draws the photograph after the prose at its normal
   media width. Provide `FEED_MEDIA_OBJECT_PLACEMENT` with `'below'` to apply
   that posture to automatic body rendering throughout a feed; a prop wins.
+  `figure` drops the card: subject, the picture at full width (up to 18rem
+  tall), the whole text, the footnote, then the files.
+- Provide `FEED_FILE_APPEARANCE` with `'chip'` to draw FileAttachment bodies
+  as a bordered chip with a file icon instead of a muted line (`'text'`, the
+  default). `FileAttachment.vue`'s `appearance` prop wins. A MediaObject's own
+  file list is unchanged.
 - `#body`, `#annotations` and `#time` receive the node on both activities and
   groups, including expanded children. Generic body forms are rendered from the
   activity's data and the object's body/data; other roles are not previewed.

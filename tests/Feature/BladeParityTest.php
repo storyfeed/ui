@@ -34,6 +34,15 @@ it('keeps the four rail configurations honest across absent and multiple actors'
         ->and(Rail::slots('activity', 2, true))->toBe(['disc' => 'activity', 'badge' => 'none'])
         ->and(Rail::slots('actor', 1, true, true))->toBe(['disc' => 'actor', 'badge' => 'none'])
         ->and(Rail::slots(null, 0, false))->toBe(['disc' => 'none', 'badge' => 'none']);
+});
+
+it('lets a row lead with its own rail over the feed rail, keeping the badge choice', function () {
+    expect(Rail::slots('activity', 1, true, false, 'actor'))->toBe(['disc' => 'actor', 'badge' => 'activity'])
+        ->and(Rail::slots('actor-only', 1, true, false, 'activity'))->toBe(['disc' => 'activity', 'badge' => 'none'])
+        ->and(Rail::slots('activity', 1, true, true, 'actor'))->toBe(['disc' => 'actor', 'badge' => 'none'])
+        ->and(Rail::slots('activity', 1, true, false, 'face'))->toBe(['disc' => 'activity', 'badge' => 'actor']);
+    $item = FeedItem::of(['kind' => 'activity', 'id' => 'c', 'verb' => 'comment', 'glyph' => 'activity', 'rail' => 'actor', 'headline' => 'Ada commented', 'actor' => ['type' => 'user', 'id' => '1', 'label' => 'Ada']]);
+    expect(Blade::render('<x-storyfeed::rail :item="$item" rail="activity" />', compact('item')))->toContain('sf-avatar ')->not->toContain('sf-avatar--badge');
     expect(fn () => Rail::slots('typo', 1, true))->toThrow(InvalidArgumentException::class);
 });
 
@@ -187,6 +196,25 @@ it('hands pictures to host integration while retaining the body caption and medi
         ->toContain('Plain words')->not->toContain('media-renderer');
 });
 
+it('draws a figure MediaObject and a file chip only when asked', function () {
+    $body = ['$body' => 'Storyfeed/Body/MediaObject', 'image' => 'preview', 'subject' => 'Night market', 'content' => 'Lanterns', 'footnote' => 'Photo by Ada', 'files' => [['href' => '/f.tif', 'name' => 'f.tif']]];
+    $entity = Entity::of(['media' => ['preview' => ['src' => '/figure.jpg', 'width' => 1200, 'height' => 900]]]);
+    $card = Blade::render('<x-storyfeed::body.media-object :body="$body" :entity="$entity" />', compact('body', 'entity'));
+    expect($card)->toMatch('/class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3"/')->toContain('line-clamp-3');
+    $figure = Blade::render('<x-storyfeed::body.media-object :body="$body" :entity="$entity" image-placement="figure" />', compact('body', 'entity'));
+    preg_match('/class="(sf-media-object [^"]*)"/', $figure, $root);
+    expect($root[1])->toContain('max-w-md')->not->toMatch('/(^| )(rounded|border|bg-|p-3)/')
+        ->and($figure)->not->toContain('line-clamp-3', 'sf-media-object__image')
+        ->toMatch('/class="sf-media[^"]*mt-0! max-h-72 w-full! max-w-none! rounded-md! border border-border"[^>]*>\s*<img[^>]*src="\/figure\.jpg"/')
+        ->toContain('sf-prose order-2 mt-1.5', 'sf-media-object__footnote order-3 mt-1', 'sf-media-object__attachments order-4 mt-1.5');
+
+    $file = ['name' => 'layout.pdf', 'mediaType' => 'application/pdf'];
+    expect(trim(Blade::render('<x-storyfeed::body.file-attachment :body="$file" />', compact('file'))))
+        ->toStartWith('<p class="sf-file m-0 text-sm text-muted-foreground">layout.pdf')->not->toContain('<svg')
+        ->and(trim(Blade::render('<x-storyfeed::body.file-attachment :body="$file" appearance="chip" />', compact('file'))))
+        ->toMatch('/^<p class="sf-file mx-0 -mt-0\.5 mb-0 inline-flex[^"]*border border-border bg-muted\/40[^"]*"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>layout\.pdf/');
+});
+
 it('uses only pinned group singulars', function () {
     foreach (['actor', 'object', 'target', 'context', 'instrument', 'origin', 'result', 'location', 'generator'] as $role) {
         $item = ['kind' => 'group', 'count' => 2, 'headline_template' => ':'.$role, 'sample' => [$role.'s' => [['label' => 'Exemplar']]], 'distinct' => [$role.'s' => 1]];
@@ -278,7 +306,7 @@ it('draws a group strip previewing what its members\' rows show: a picture they 
     // Jasper (ui#27): "+N" opens the group like "Show all N"; a static group keeps a plain tile.
     $item = ['kind' => 'group', 'id' => 'g6', 'headline' => 'Updates', 'count' => 6, 'children' => array_map(fn ($object) => ['kind' => 'activity', 'headline' => 'Member', 'object' => $object], [$photo(1), $ana, $ben, $photo(2), $photo(3), $photo(4)])];
     $live = Blade::render('<x-storyfeed::group :group="$item" />', compact('item'));
-    expect($live)->toMatch('/<button type="button" data-sf-toggle aria-label="Show all 6" aria-expanded="false" aria-controls="sf-members-g6"/')->toContain('id="sf-members-g6"', 'ontoggle=');
+    expect($live)->toMatch('/<button type="button" data-sf-toggle aria-label="\+3, Show all 6" aria-expanded="false" aria-controls="sf-members-g6"/')->toContain('id="sf-members-g6"', 'ontoggle=');
     expect(Blade::render('<x-storyfeed::group :group="$item" :interactive="false" />', compact('item')))->not->toContain('<button type="button" aria-label="Show all 6"');
 
     // ui#126: "Show all N" only when expanding reveals something: shown at 3 members with 2 tiles, hidden at 2 with 2.
@@ -535,7 +563,7 @@ it('draws every face of a group with several actors, newest first, eight before 
     $live = Blade::render('<x-storyfeed::group :group="$item" />', compact('item'));
     preg_match('/<button[^>]*sf-actor-strip__more[^>]*>/', $live, $button);
     preg_match('/aria-controls="([^"]+)"/', $button[0], $controls);
-    expect($button[0])->toContain('aria-label="Show all 35"', 'aria-expanded="false"')
+    expect($button[0])->toContain('aria-label="+27, Show all 35"', 'aria-expanded="false"')
         ->and($live)->toContain('id="'.$controls[1].'"')
         ->and(Blade::render('<x-storyfeed::group :group="$item" :interactive="false" :collapsed="true" />', compact('item')))->not->toMatch('/<button[^>]*sf-actor-strip__more/');
 });
@@ -672,4 +700,15 @@ it('ports the Vue kit: intent colours, rail token, entity weight, inline facts a
     $body = ['$body' => 'Storyfeed/Body/Excerpt', 'text' => 'Hi', 'from' => 'a/long/path.md'];
     expect(Blade::render('<x-storyfeed::body :body="$body" />', compact('body')))
         ->toContain('sf-excerpt-block m-0 min-w-0 max-w-144 rounded-lg', 'sf-excerpt__from mt-1.5 truncate text-xs text-muted-foreground">a/long/path.md');
+});
+
+it('keeps a featured role whose body the row draws off the meta line', function () {
+    $node = ['kind' => 'activity', 'id' => 'r', 'headline' => 'Roland is on the way', 'actor' => ['type' => 'user', 'id' => '1', 'label' => 'Roland'], 'location' => ['type' => 'visit', 'id' => '1', 'label' => '12 Main St', 'body' => [['$body' => 'Storyfeed/Body/Prose', 'content' => '12 Main St']]], 'featured' => 'location'];
+    expect(Blade::render('<x-storyfeed::meta :item="$item" />', ['item' => $node]))->not->toContain('12 Main St');
+    expect(Blade::render('<x-storyfeed::meta :item="$item" />', ['item' => [...$node, 'featured' => 'object']]))->toContain('12 Main St');
+});
+
+it('shows an inline fact placeholder for a missing value', function () {
+    $body = ['$body' => 'Storyfeed/Body/KeyValue', '$v' => 2, '$meta' => ['layout' => 'inline'], 'items' => [['key' => 'Table', 'value' => null, 'placeholder' => 'not seated'], ['key' => 'Party', 'value' => '4']]];
+    expect(Blade::render('<x-storyfeed::body.key-value :body="$body" />', compact('body')))->toContain('not seated');
 });

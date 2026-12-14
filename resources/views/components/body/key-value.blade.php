@@ -18,7 +18,7 @@
         <div class="overflow-hidden"><ul class="m-0 -ml-4 flex list-none flex-wrap items-baseline gap-y-0.5 p-0">
 @foreach ($rows->values() as $index => $row)
             @php($value = $row['value'] ?? null)
-            @php($text = is_bool($value) ? ($value ? __('Yes') : __('No')) : (string) $value)
+            @php($text = $value === null || $value === '' ? (string) ($row['placeholder'] ?? '') : (is_bool($value) ? ($value ? __('Yes') : __('No')) : (string) $value))
             <li data-sf-key="{{ $row['key'] }}" @class(["relative max-w-full pl-4 before:absolute before:left-1.5 before:text-muted-foreground/60 before:content-['·']", 'min-w-0 shrink truncate' => in_array($row['key'], (array) ($meta['clamp'] ?? []), true), 'flex-none whitespace-nowrap' => ! in_array($row['key'], (array) ($meta['clamp'] ?? []), true), 'font-semibold text-foreground' => $row['key'] === $strong, 'font-medium text-foreground' => $row['key'] !== $strong && $index === 0, 'text-muted-foreground' => $row['key'] !== $strong && $index !== 0])>@if (! str_starts_with((string) (is_bool($value) ? '' : $value), $row['key'].' '))<span class="sr-only">{{ $row['key'] }}: </span>@endif{{ $text }}</li>
 @endforeach
         </ul></div>

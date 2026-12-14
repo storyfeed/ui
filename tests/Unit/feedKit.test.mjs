@@ -13,7 +13,7 @@ const server = await createServer({
     optimizeDeps: { noDiscovery: true, include: [] },
     server: { middlewareMode: true, hmr: false },
     appType: 'custom',
-    ssr: { external: ['vue', 'vue/server-renderer', 'lucide-vue-next'] },
+    ssr: { external: ['vue', 'vue/server-renderer', '@lucide/vue'] },
 });
 after(() => server.close());
 const structural = html => html.replace(/ class="([^"]*)"/g, (_, classes) => {
@@ -592,8 +592,8 @@ test('a group strip previews what its members\' rows show: a picture they draw, 
     // Jasper (ui#27): "+N" opens the group like "Show all N"; a static group keeps a plain tile.
     const six = { ...group, count: 6, children: [stripPhoto(1), stripAna, stripBen, stripPhoto(2), stripPhoto(3), stripPhoto(4)].map((object, n) => stripMember(n, object)), children_truncated: false, sample: { actors: group.sample.actors } };
     const live = await renderRaw('/resources/js/vue/FeedGroup.vue', { item: six });
-    const button = live.match(/<button[^>]*sf-media-strip__more[^>]*>|<button[^>]*aria-label="Show all 6"[^>]*>/)[0];
-    assert.match(button, /aria-label="Show all 6"/);
+    const button = live.match(/<button[^>]*sf-media-strip__more[^>]*>|<button[^>]*aria-label="\+3, Show all 6"[^>]*>/)[0];
+    assert.match(button, /aria-label="\+3, Show all 6"/, "the +N tile's name starts with its visible text (WCAG 2.5.3)");
     assert.match(button, /aria-expanded="false"/);
     const controls = button.match(/aria-controls="([^"]+)"/)[1];
     assert.ok(live.includes(`id="${controls}"`), 'the +N tile controls the members');
@@ -655,7 +655,7 @@ test('a group with several actors draws every face, newest first, eight before "
     // "+N" opens the group like "Show all N"; a static group keeps a plain chip.
     const live = await renderRaw('/resources/js/vue/FeedGroup.vue', { item: crowd(35) });
     const button = live.match(/<button[^>]*sf-actor-strip__more[^>]*>/)[0];
-    assert.match(button, /aria-label="Show all 35"/);
+    assert.match(button, /aria-label="\+27, Show all 35"/, "the +N chip's name starts with its visible text (WCAG 2.5.3)");
     assert.match(button, /aria-expanded="false"/);
     assert.ok(live.includes(`id="${button.match(/aria-controls="([^"]+)"/)[1]}"`), 'the +N chip controls the members');
     assert.doesNotMatch(await renderRaw('/resources/js/vue/FeedGroup.vue', { item: crowd(35), interactive: false, collapsed: true }), /<button[^>]*sf-actor-strip__more/);
@@ -947,6 +947,36 @@ test('hosts can choose below placement for automatic MediaObject bodies', async 
     const html = await renderToString(app);
     assert.ok(html.indexOf('Full photograph') < html.indexOf('src="/automatic"'));
     assert.doesNotMatch(html, /size-16/);
+});
+
+test('hosts can opt in to figure MediaObjects and file chips; the default keeps the card and line', async () => {
+    const keys = await server.ssrLoadModule('/resources/js/vue/keys.ts');
+    const { default: Component } = await server.ssrLoadModule('/resources/js/vue/FeedStream.vue');
+    const object = { ...photoEntity('/figure'), body: [{ $body: 'Storyfeed/Body/MediaObject', subject: 'Night market', content: 'Lanterns', footnote: 'Photo by Ada', image: 'preview', files: [{ href: '/f.tif', name: 'f.tif' }] }] };
+    const file = { ...entity, id: 'file', body: [{ $body: 'Storyfeed/Body/FileAttachment', name: 'layout.pdf', mediaType: 'application/pdf' }] };
+    const draw = async (provide = {}) => {
+        const app = createSSRApp({ render: () => h(Component, { items: [{ ...activity, object }, { ...activity, id: 'f', object: file }], grouped: false }) });
+        for (const [key, value] of Object.entries(provide)) app.provide(keys[key], value);
+        return renderToString(app);
+    };
+    const card = await draw();
+    assert.match(card, /class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3"/);
+    assert.match(card, /line-clamp-3/);
+    assert.match(card, /<p class="sf-file m-0 text-sm text-muted-foreground"[^>]*>layout\.pdf/);
+    assert.doesNotMatch(card, /<svg|max-h-72/);
+    const figure = await draw({ FEED_MEDIA_OBJECT_PLACEMENT: 'figure', FEED_FILE_APPEARANCE: 'chip' });
+    const root = figure.match(/class="(sf-media-object [^"]*)"/)[1];
+    assert.match(root, /\bmax-w-md\b/);
+    assert.doesNotMatch(root, /(^| )(rounded|border|bg-|p-3)/);
+    assert.doesNotMatch(figure, /line-clamp-3|sf-media-object__image/);
+    // The picture follows the subject at full width; order draws content, footnote and files after it.
+    assert.match(figure, /class="sf-media[^"]*mt-0! max-h-72 w-full! max-w-none! rounded-md! border border-border"[^>]*>(<!--.*?-->)?<img[^>]*src="\/figure"/);
+    assert.match(figure, /sf-prose order-2 mt-1\.5[^"]*sf-media-object__content/);
+    assert.match(figure, /sf-media-object__footnote order-3 mt-1/);
+    assert.match(figure, /sf-media-object__attachments order-4 mt-1\.5/);
+    assert.match(figure, /<p class="sf-file mx-0 -mt-0\.5 mb-0 inline-flex[^"]*border border-border bg-muted\/40[^"]*"[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>layout\.pdf/);
+    // A MediaObject's own file list stays a plain list.
+    assert.equal((figure.match(/<svg/g) ?? []).length, 1);
 });
 
 test('an Image body naming the icon slot draws as the linked thumbnail through host link and media seams', async () => {
@@ -1695,4 +1725,42 @@ test('prose colours follow tokens a wrapper scopes, not the root aliases (ui#139
     const html = await renderRaw('/resources/js/vue/body/Prose.vue', { payload: { $body: 'Storyfeed/Body/Prose', mediaType: 'text/markdown', content: 'Hi **there**' } });
     assert.match(html, /\[--tw-prose-body:var\(--muted-foreground\)\]/);
     assert.doesNotMatch(html, /--tw-prose-[a-z-]+:var\(--color-/);
+});
+
+test('a row\'s own rail lead wins over the feed\'s rail and keeps its badge choice', async () => {
+    const row = (lead) => ({ kind: 'activity', id: 'c', verb: 'comment', published_at: null, headline_template: ':actor commented', glyph: 'activity', actor: entity, object: null, target: null, context: null, ...(lead ? { rail: lead } : {}) });
+    const disc = (html) => html.slice(html.indexOf('sf-rail__disc'), html.indexOf('sf-rail__disc') + 600);
+    const feedLed = await renderRaw('/resources/js/vue/FeedItem.vue', { item: row(null), rail: 'activity' });
+    assert.match(disc(feedLed), /^sf-rail__disc[^>]*>\s*<span[^>]*sf-icon/, 'the feed leads with the glyph');
+    const faceLed = await renderRaw('/resources/js/vue/FeedItem.vue', { item: row('actor'), rail: 'activity' });
+    assert.match(disc(faceLed), /^sf-rail__disc[^>]*>\s*<[^>]*sf-avatar /, 'the row leads with the face');
+    assert.match(faceLed, /"sf-icon-slot sf-badge /, 'a badged feed rail keeps the badge');
+    const bare = await renderRaw('/resources/js/vue/FeedItem.vue', { item: row('activity'), rail: 'actor-only' });
+    assert.match(disc(bare), /^sf-rail__disc[^>]*>\s*<span[^>]*sf-icon/);
+    assert.doesNotMatch(bare, /sf-icon-slot sf-badge |sf-avatar--badge/, 'a badge-less feed rail stays badge-less');
+});
+
+test('a featured role whose body the row draws stays off the meta line', async () => {
+    const { leftoverRoles } = await server.ssrLoadModule('/resources/js/shared/meta.ts');
+    const visit = { type: 'visit', id: '1', label: '12 Main St', body: [{ $body: 'Storyfeed/Body/Prose', content: '12 Main St' }] };
+    const node = { kind: 'activity', id: 'r', headline_template: ':actor is on the way', actor: entity, location: visit, featured: 'location' };
+    assert.deepEqual(leftoverRoles(node, [node.headline_template]).map((r) => r.role), []);
+    assert.deepEqual(leftoverRoles({ ...node, featured: 'object' }, [node.headline_template]).map((r) => r.role), ['location']);
+    assert.deepEqual(leftoverRoles({ ...node, location: { ...visit, body: null } }, [node.headline_template]).map((r) => r.role), ['location'], 'no card, so the meta line keeps it');
+});
+
+test('FEED_ICONS adds app icons by token over the kit map', async () => {
+    const { default: FeedIcon } = await server.ssrLoadModule('/resources/js/vue/FeedIcon.vue');
+    const { FEED_ICONS } = await server.ssrLoadModule('/resources/js/vue/keys.ts');
+    const Truck = { render: () => h('svg', { 'data-app-icon': 'truck' }) };
+    const draw = (icons, icon) => renderToString(createSSRApp({ render: () => h(FeedIcon, { icon }) }).provide(FEED_ICONS, icons));
+    assert.match(await draw({ truck: Truck }, 'truck'), /data-app-icon="truck"/);
+    assert.doesNotMatch(await draw({}, 'truck'), /data-app-icon/);
+    assert.match(await draw({ send: Truck }, 'send'), /data-app-icon/, 'an app icon replaces a kit token');
+});
+
+test('an inline fact with no value shows its placeholder, never "null"', async () => {
+    const html = await renderRaw('/resources/js/vue/body/KeyValue.vue', { payload: { $meta: { layout: 'inline' }, items: [{ key: 'Table', value: null, placeholder: 'not seated' }, { key: 'Party', value: '4' }] } });
+    assert.match(html, /not seated/);
+    assert.doesNotMatch(html, />null</);
 });

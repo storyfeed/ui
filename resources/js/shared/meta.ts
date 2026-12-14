@@ -23,6 +23,8 @@ export function leftoverRoles(
     );
 
     return metaRoles
+        // A featured role whose body the row draws is already on the card; naming it here again repeats it.
+        .filter((role) => !((node as { featured?: string | null }).featured === role && (node[role] as { body?: unknown[] | null } | null | undefined)?.body?.length))
         .filter((role) => !tokens.has(`:${role}`) && !tokens.has(`:${role}s`))
         .flatMap((role) => {
             const entities = node[role]

@@ -73,6 +73,7 @@ export default function FeedGroup({
                 glyph={item.glyph}
                 intent={item.glyph_intent}
                 rail={rail}
+                lead={(item as { rail?: string | null }).rail}
                 line={!(isLast && !interactive && !open)}
                 marker={marker ? (marker({ node: item, isLast }) ?? null) : undefined}
             />

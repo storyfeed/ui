@@ -8,7 +8,7 @@ use InvalidArgumentException;
 final class Rail
 {
     /** @return array{disc: string, badge: string} */
-    public static function slots(?string $rail, int $actors, bool $glyph, bool $dense = false): array
+    public static function slots(?string $rail, int $actors, bool $glyph, bool $dense = false, ?string $lead = null): array
     {
         [$primary, $secondary] = match ($rail ?? ($dense ? 'activity-only' : 'actor-only')) {
             'actor' => ['actor', 'activity'],
@@ -17,6 +17,10 @@ final class Rail
             'activity-only' => ['activity', 'none'],
             default => throw new InvalidArgumentException('Unknown Storyfeed rail: '.$rail),
         };
+        // A row's own lead (payload `rail`) wins for the disc and keeps the feed's badge choice.
+        if ($lead === 'actor' || $lead === 'activity') {
+            [$primary, $secondary] = [$lead, $secondary === 'none' ? 'none' : ($lead === 'actor' ? 'activity' : 'actor')];
+        }
         $secondary = $dense ? 'none' : $secondary;
         $has = ['actor' => $actors > 0, 'activity' => $glyph, 'none' => false];
         $other = $primary === 'actor' ? 'activity' : 'actor';
