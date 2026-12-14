@@ -22,6 +22,7 @@ test('vue command copies every component and supporting file and explains setup'
         ->expectsOutputToContain('@plugin "@tailwindcss/typography";')
         ->expectsOutputToContain('@source "')
         ->expectsOutputToContain('starter-kit colour tokens')
+        ->expectsOutputToContain('Install Vue 3, @lucide/vue,')
         ->assertSuccessful();
 
     $files = new Filesystem;

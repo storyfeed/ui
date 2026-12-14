@@ -39,7 +39,7 @@ import {
     Gamepad2,
     FerrisWheel,
     Film,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { computed, inject } from 'vue';
 import { FEED_ICONS } from './keys';
 import type { Component } from 'vue';

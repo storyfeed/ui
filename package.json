@@ -33,6 +33,7 @@
         "test:bare": "npm run workbench:bare && STORYFEED_HOST=bare node workbench/alignment.mjs && STORYFEED_HOST=bare node workbench/wells.mjs && STORYFEED_HOST=bare node workbench/targets.mjs && STORYFEED_HOST=bare node workbench/seams.mjs"
     },
     "devDependencies": {
+        "@lucide/vue": "^1.91.0",
         "@tailwindcss/cli": "^4.0.0",
         "@tailwindcss/typography": "^0.5.20",
         "@types/react": "^19.3.0",
@@ -41,7 +42,6 @@
         "@vitejs/plugin-vue": "^6.0.9",
         "axe-core": "^4.14.0",
         "lucide-react": "^1.52.0",
-        "lucide-vue-next": "^1.0.0",
         "micromark": "^4.0.3",
         "micromark-extension-gfm-autolink-literal": "^2.1.0",
         "micromark-extension-gfm-strikethrough": "^2.1.0",
