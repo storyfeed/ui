@@ -480,7 +480,7 @@ try {
                     const album = frames[i].locator('.example:has(>h2:text-is("Strip: photos uploaded to an album")) .sf-row:not(.sf-children .sf-row)').first();
                     const more = album.locator('.sf-media-strip__more');
                     assert.equal(await more.evaluate(button => button.tagName), 'BUTTON', `${renderers[i]}: the +N tile is a button`);
-                    assert.equal(await more.getAttribute('aria-label'), 'Show all 9', `${renderers[i]}: the +N tile's name`);
+                    assert.equal(await more.getAttribute('aria-label'), '+6, Show all 9', `${renderers[i]}: the +N tile's name`);
                     assert.equal(await more.getAttribute('aria-controls'), await album.locator('.sf-children').getAttribute('id'), `${renderers[i]}: the +N tile controls the members`);
                     // Expanding hides the strip (ui#47), so "+N" opens the group and "Show less" closes it.
                     const read = async () => ({ open: await album.locator('.sf-children').isVisible(), strip: await album.locator('.sf-media-strip').isVisible() });

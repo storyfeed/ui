@@ -7,6 +7,17 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 - Vue: `EntityLink.vue`, `FeedGroup.vue`, `FeedHeadline.vue`, `FeedItem.vue`, `FeedMeta.vue`, `FeedStream.vue`, `body/CallToAction.vue`, `body/FileAttachment.vue`, `body/ItemList.vue`, `body/MediaObject.vue`, `body/Table.vue`, `body/index.ts`, `inlineCode.ts`, `slots.ts`, `useRelativeTime.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 - React: `EntityLink.tsx`, `FeedGroup.tsx`, `index.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 
+## v0.20.1 - 2026-12-14
+
+### Fixed
+
+- A group's "+N" tile in the media strip and "+N" chip in the actor strip are named for what they show, in all three kits: "+3, Show all 6" instead of "Show all 6". Voice-control users can now say "click plus three" to open the group, and axe's `label-content-name-mismatch` rule (WCAG 2.5.3, Label in Name) passes. A static group's tile keeps its "3 more" name.
+
+### Copied files changed
+
+- Vue: `FeedActorStrip.vue`, `FeedMediaStrip.vue`
+- React: `FeedActorStrip.tsx`, `FeedMediaStrip.tsx`
+
 ## v0.20.0 - 2026-12-14
 
 ### Changed

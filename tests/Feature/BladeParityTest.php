@@ -306,7 +306,7 @@ it('draws a group strip previewing what its members\' rows show: a picture they 
     // Jasper (ui#27): "+N" opens the group like "Show all N"; a static group keeps a plain tile.
     $item = ['kind' => 'group', 'id' => 'g6', 'headline' => 'Updates', 'count' => 6, 'children' => array_map(fn ($object) => ['kind' => 'activity', 'headline' => 'Member', 'object' => $object], [$photo(1), $ana, $ben, $photo(2), $photo(3), $photo(4)])];
     $live = Blade::render('<x-storyfeed::group :group="$item" />', compact('item'));
-    expect($live)->toMatch('/<button type="button" data-sf-toggle aria-label="Show all 6" aria-expanded="false" aria-controls="sf-members-g6"/')->toContain('id="sf-members-g6"', 'ontoggle=');
+    expect($live)->toMatch('/<button type="button" data-sf-toggle aria-label="\+3, Show all 6" aria-expanded="false" aria-controls="sf-members-g6"/')->toContain('id="sf-members-g6"', 'ontoggle=');
     expect(Blade::render('<x-storyfeed::group :group="$item" :interactive="false" />', compact('item')))->not->toContain('<button type="button" aria-label="Show all 6"');
 
     // ui#126: "Show all N" only when expanding reveals something: shown at 3 members with 2 tiles, hidden at 2 with 2.
@@ -563,7 +563,7 @@ it('draws every face of a group with several actors, newest first, eight before 
     $live = Blade::render('<x-storyfeed::group :group="$item" />', compact('item'));
     preg_match('/<button[^>]*sf-actor-strip__more[^>]*>/', $live, $button);
     preg_match('/aria-controls="([^"]+)"/', $button[0], $controls);
-    expect($button[0])->toContain('aria-label="Show all 35"', 'aria-expanded="false"')
+    expect($button[0])->toContain('aria-label="+27, Show all 35"', 'aria-expanded="false"')
         ->and($live)->toContain('id="'.$controls[1].'"')
         ->and(Blade::render('<x-storyfeed::group :group="$item" :interactive="false" :collapsed="true" />', compact('item')))->not->toMatch('/<button[^>]*sf-actor-strip__more/');
 });
