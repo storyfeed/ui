@@ -51,7 +51,7 @@ export default function FeedMediaStrip({
                 <button
                     type="button"
                     data-sf-toggle=""
-                    aria-label={toggle.label}
+                    aria-label={`+${overflow}, ${toggle.label}`}
                     aria-expanded={toggle.expanded}
                     aria-controls={toggle.controls}
                     className="sf-media-strip__more flex aspect-square items-center justify-center rounded-lg bg-muted text-[length:--spacing(4)] font-semibold text-muted-foreground select-none cursor-pointer border-0 p-0 font-[inherit] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"

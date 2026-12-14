@@ -592,8 +592,8 @@ test('a group strip previews what its members\' rows show: a picture they draw, 
     // Jasper (ui#27): "+N" opens the group like "Show all N"; a static group keeps a plain tile.
     const six = { ...group, count: 6, children: [stripPhoto(1), stripAna, stripBen, stripPhoto(2), stripPhoto(3), stripPhoto(4)].map((object, n) => stripMember(n, object)), children_truncated: false, sample: { actors: group.sample.actors } };
     const live = await renderRaw('/resources/js/vue/FeedGroup.vue', { item: six });
-    const button = live.match(/<button[^>]*sf-media-strip__more[^>]*>|<button[^>]*aria-label="Show all 6"[^>]*>/)[0];
-    assert.match(button, /aria-label="Show all 6"/);
+    const button = live.match(/<button[^>]*sf-media-strip__more[^>]*>|<button[^>]*aria-label="\+3, Show all 6"[^>]*>/)[0];
+    assert.match(button, /aria-label="\+3, Show all 6"/, "the +N tile's name starts with its visible text (WCAG 2.5.3)");
     assert.match(button, /aria-expanded="false"/);
     const controls = button.match(/aria-controls="([^"]+)"/)[1];
     assert.ok(live.includes(`id="${controls}"`), 'the +N tile controls the members');
@@ -655,7 +655,7 @@ test('a group with several actors draws every face, newest first, eight before "
     // "+N" opens the group like "Show all N"; a static group keeps a plain chip.
     const live = await renderRaw('/resources/js/vue/FeedGroup.vue', { item: crowd(35) });
     const button = live.match(/<button[^>]*sf-actor-strip__more[^>]*>/)[0];
-    assert.match(button, /aria-label="Show all 35"/);
+    assert.match(button, /aria-label="\+27, Show all 35"/, "the +N chip's name starts with its visible text (WCAG 2.5.3)");
     assert.match(button, /aria-expanded="false"/);
     assert.ok(live.includes(`id="${button.match(/aria-controls="([^"]+)"/)[1]}"`), 'the +N chip controls the members');
     assert.doesNotMatch(await renderRaw('/resources/js/vue/FeedGroup.vue', { item: crowd(35), interactive: false, collapsed: true }), /<button[^>]*sf-actor-strip__more/);
