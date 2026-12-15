@@ -7,6 +7,17 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 - Vue: `EntityLink.vue`, `FeedGroup.vue`, `FeedHeadline.vue`, `FeedItem.vue`, `FeedMeta.vue`, `FeedStream.vue`, `body/CallToAction.vue`, `body/FileAttachment.vue`, `body/ItemList.vue`, `body/MediaObject.vue`, `body/Table.vue`, `body/index.ts`, `inlineCode.ts`, `slots.ts`, `useRelativeTime.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 - React: `EntityLink.tsx`, `FeedGroup.tsx`, `index.ts`, `shared/actors.ts`, `shared/avatar.ts`, `shared/body.ts`, `shared/callToAction.ts`, `shared/days.ts`, `shared/link.ts`, `shared/meta.ts`, `shared/motion.ts`, `shared/page.ts`, `shared/picture.ts`, `shared/prose.ts`, `shared/rail.ts`, `shared/range.ts`, `shared/strip.ts`, `shared/table.ts`, `shared/timestamp.ts`, `shared/tombstone.ts`, `shared/viewer.ts`
 
+## v0.20.3 - 2026-12-15
+
+### Changed
+
+- Refactoring UI pass on the feed in all three kits: light-mode body wells (key-value, prose, table, list, excerpt, call to action, media object) lift off the page with a small shadow; media-strip name tiles use a muted fill instead of a border and 12px captions; the actor strip's "+N" chip is 12px; dark-mode avatars get a faint inner ring so dark initials don't blend into the page. Classes only; markup and selectors are unchanged.
+
+### Copied files changed
+
+- Vue: `EntityAvatar.vue`, `FeedActorStrip.vue`, `FeedMediaStrip.vue`, `body/CallToAction.vue`, `body/Excerpt.vue`, `body/ItemList.vue`, `body/KeyValue.vue`, `body/MediaObject.vue`, `body/Prose.vue`, `body/Table.vue`
+- React: `EntityAvatar.tsx`, `FeedActorStrip.tsx`, `FeedMediaStrip.tsx`, `body/index.tsx`
+
 ## v0.20.1 - 2026-12-14
 
 ### Fixed
