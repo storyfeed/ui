@@ -14,7 +14,7 @@
 @if ($rows->isNotEmpty() && ($meta['layout'] ?? null) === 'inline')
     {{-- $meta.layout 'inline' draws the values as one chip, labels sr-only; $meta.strong names the key to emphasise (default: the first). --}}
     @php($strong = $meta['strong'] ?? $rows->first()['key'])
-    <div {{ $attributes->class('sf-facts sf-facts--inline block w-full max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5] tabular-nums') }}>
+    <div {{ $attributes->class('sf-facts sf-facts--inline block w-full max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5] tabular-nums') }}>
         <div class="overflow-hidden"><ul class="m-0 -ml-4 flex list-none flex-wrap items-baseline gap-y-0.5 p-0">
 @foreach ($rows->values() as $index => $row)
             @php($value = $row['value'] ?? null)
@@ -24,7 +24,7 @@
         </ul></div>
     </div>
 @elseif ($rows->isNotEmpty())
-    <{{ $disclosure !== null ? 'details' : 'figure' }} {{ $attributes->class('sf-facts @container/facts m-0 flex max-w-128 flex-col rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5]') }}>
+    <{{ $disclosure !== null ? 'details' : 'figure' }} {{ $attributes->class('sf-facts @container/facts m-0 flex max-w-128 flex-col rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5]') }}>
 @if ($disclosure !== null)
         <summary class="cursor-pointer rounded-sm py-1 font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ $disclosure }}</summary>
 @endif

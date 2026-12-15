@@ -457,7 +457,7 @@ it('renders a footnote-only media object as a line', function ($footnote, $entit
 it('keeps content and footnote together inside the media object card', function () {
     $body = ['$body' => 'Storyfeed/Body/MediaObject', '$v' => 2, 'content' => 'Discussion summary', 'footnote' => ['label' => 'Read more', 'href' => '/discussion']];
     $html = Blade::render('<x-storyfeed::body.media-object :body="$body" />', compact('body'));
-    expect($html)->toContain('sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3', 'sf-media-object__content', 'Discussion summary', 'sf-media-object__footnote', 'href="/discussion"');
+    expect($html)->toContain('sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3', 'sf-media-object__content', 'Discussion summary', 'sf-media-object__footnote', 'href="/discussion"');
 });
 
 it('sizes all three kits on the rem scale, with no pixel arbitrary values', function () {
@@ -711,4 +711,12 @@ it('keeps a featured role whose body the row draws off the meta line', function 
 it('shows an inline fact placeholder for a missing value', function () {
     $body = ['$body' => 'Storyfeed/Body/KeyValue', '$v' => 2, '$meta' => ['layout' => 'inline'], 'items' => [['key' => 'Table', 'value' => null, 'placeholder' => 'not seated'], ['key' => 'Party', 'value' => '4']]];
     expect(Blade::render('<x-storyfeed::body.key-value :body="$body" />', compact('body')))->toContain('not seated');
+});
+
+it('meets the Refactoring UI fixes: lifted wells, on-scale name tiles, edged dark avatars', function () {
+    $item = ['kind' => 'group', 'headline' => 'Orders', 'count' => 3, 'children' => array_map(fn ($n) => ['kind' => 'activity', 'headline' => 'Member', 'object' => ['type' => 'order', 'id' => "$n", 'label' => "Order #$n", 'url' => "/o/$n"]], [1, 2, 3])];
+    $strip = explode('sf-children', Blade::render('<x-storyfeed::group :group="$item" />', compact('item')))[0];
+    expect($strip)->toContain('sf-media-strip__name', 'rounded-lg bg-muted', 'text-xs')->not->toContain('text-[length:--spacing(2.75)]');
+    $item = ['kind' => 'activity', 'headline' => 'Posted', 'actor' => ['type' => 'user', 'id' => 'ada', 'label' => 'Ada']];
+    expect(Blade::render('<x-storyfeed::item :item="$item" rail="actor" />', compact('item')))->toContain('ring-background dark:inset-ring dark:inset-ring-white/20');
 });
