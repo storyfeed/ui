@@ -163,7 +163,7 @@ export function FileAttachment({ payload, appearance }: BodyProps) {
     ) : null;
 }
 const PICTURE_CLASSES =
-    'block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[var(--sf-image-height,none)] rounded-lg';
+    'block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))] rounded-lg';
 export function Image({ payload, entityMedia }: BodyProps) {
     const { FEED_MEDIA: Media } = useFeedOptions();
     const caption =
@@ -185,7 +185,7 @@ export function Image({ payload, entityMedia }: BodyProps) {
                 />
             ) : (
             <img
-                className="block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[var(--sf-image-height,none)] rounded-lg"
+                className="block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))] rounded-lg"
                 src={picture.src}
                 alt={picture.alt}
                 width={picture.width ?? undefined}

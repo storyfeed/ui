@@ -168,7 +168,8 @@ along the rail, keeping the headline aligned with single-actor rows.
 Initials and icons scale with the disc or badge they sit in, and a badge
 keeps its centre where its default size puts it, so a larger one grows
 outward from the disc's corner.
-`--sf-well` and `--sf-well-border` set the fill and edge of card-shaped
+`--sf-image-max-h` caps every picture's height, whatever its size (see the
+root README's image sizes). `--sf-well` and `--sf-well-border` set the fill and edge of card-shaped
 bodies from any ancestor; unset, both mix from your tokens (see the root README).
 `--sf-body-pt`, `--sf-body-leading`, `--sf-body-color`, `--sf-row-gap`,
 `--sf-rail-line-offset` and `--sf-rail-line-width` tune a row's body and rail;
