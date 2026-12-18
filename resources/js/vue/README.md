@@ -109,6 +109,9 @@ invert and code needs a dark surface in both themes.
   that posture to automatic body rendering throughout a feed; a prop wins.
   `figure` drops the card: subject, the picture at full width (up to 18rem
   tall), the whole text, the footnote, then the files.
+- Provide `FEED_IMAGE_LOADING` with `'eager'` to load Image bodies at once
+  instead of lazily (`'lazy'`, the default), for a host that clips its feed,
+  such as a slide: a lazy picture inside a clipping parent never loads.
 - Provide `FEED_FILE_APPEARANCE` with `'chip'` to draw FileAttachment bodies
   as a bordered chip with a file icon instead of a muted line (`'text'`, the
   default). `FileAttachment.vue`'s `appearance` prop wins. A MediaObject's own

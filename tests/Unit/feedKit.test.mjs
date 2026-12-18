@@ -1443,6 +1443,25 @@ test('an Image body without a media seam keeps its own picture markup', async ()
     assert.equal(html, '<figure class="sf-image m-0 [--sf-image-width:var(--sf-image-size-thumbnail,6rem)] [--sf-image-height:var(--sf-image-size-thumbnail-height,6rem)]"><img class="block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))] rounded-lg" src="/dal.jpg" alt="Dal" width="800" height="600" loading="lazy"><figcaption class="mt-2 text-xs leading-[1.6] text-muted-foreground">Fresh dal</figcaption></figure>');
 });
 
+// A host that clips its feed (a slide, a carousel) loads pictures eagerly: a lazy one out of view never loads.
+test('FEED_IMAGE_LOADING makes Image bodies eager in rows and group members; lazy by default', async () => {
+    const { FEED_IMAGE_LOADING } = await server.ssrLoadModule('/resources/js/vue/keys.ts');
+    const { default: Feed } = await server.ssrLoadModule('/resources/js/vue/FeedStream.vue');
+    const object = { ...entity, type: 'project', id: '7', label: 'Maple Fair', media: null, body: [{ $body: 'Storyfeed/Body/Image', $v: 3, src: '/fair.jpg', alt: 'Fair' }] };
+    const row = { ...activity, id: 'load-row', object };
+    const items = [row, { kind: 'group', id: 'load-group', verb: null, published_at: null, headline_template: null, headline: 'Updates', count: 1, expanded: true, sample: {}, distinct: {}, children: [{ ...row, id: 'load-member' }] }];
+    const draw = async (loading) => {
+        const app = createSSRApp({ render: () => h(Feed, { items, grouped: false }) });
+        if (loading) app.provide(FEED_IMAGE_LOADING, loading);
+        return renderToString(app);
+    };
+    const lazy = await draw(null);
+    assert.equal(lazy.match(/<img[^>]*src="\/fair\.jpg"[^>]*loading="lazy"/g)?.length, 2, 'a row and a group member load lazily by default');
+    const eager = await draw('eager');
+    assert.equal(eager.match(/<img[^>]*src="\/fair\.jpg"[^>]*loading="eager"/g)?.length, 2, 'both load eagerly when the host asks');
+    assert.doesNotMatch(eager, /loading="lazy"/);
+});
+
 const posted = {
     ...activity, id: 'seam-post',
     object: { ...entity, type: 'post', id: '9', label: 'Post', media: null, body: [{ $body: 'Storyfeed/Body/MediaObject', subject: 'Post subject', content: 'Post words' }, { $body: 'Storyfeed/Body/Prose', content: 'Kept prose' }] },

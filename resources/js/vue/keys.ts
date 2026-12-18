@@ -22,6 +22,13 @@ export const FEED_MEDIA_OBJECT_PLACEMENT = Symbol('feedMediaObjectPlacement') as
 export const FEED_FILE_APPEARANCE = Symbol('feedFileAppearance') as InjectionKey<'text' | 'chip'>;
 
 /**
+ * How Image bodies load their picture: `lazy` (default) waits until it nears the
+ * viewport; `eager` loads it at once, for a host that clips its feed (a slide,
+ * a carousel), where a lazy picture out of view never loads.
+ */
+export const FEED_IMAGE_LOADING = Symbol('feedImageLoading') as InjectionKey<'lazy' | 'eager'>;
+
+/**
  * The component used to render an entity link. Defaults to a plain `<a>`.
  *
  * Provide your router's link component — Inertia's `Link`, `RouterLink`,

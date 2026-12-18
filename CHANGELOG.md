@@ -11,8 +11,6 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ### Added
 
-- `--sf-image-max-h` caps every picture's height from the feed or any element around it, in Blade, Vue and React: a slide or a fixed panel sets it to the room it has. It lowers each size's height limit (thumbnail to full, from the feed or the body) and never raises it, applies to unsized pictures, and reaches Image bodies and `FeedMedia`. Pictures keep their ratio and are never cropped. A host's own `--sf-image-height` still reaches only unsized pictures, since each size sets it for its picture; the README now says so. Unset, nothing changes.
-
 ### Changed
 
 - `php artisan storyfeed:ui vue --diff` and `storyfeed:ui react --diff` exit with status 1 when the copy has drifted from the kit: a file that differs (kept, with its diff printed) or one that was missing (written). A host's CI can run it to catch a stale copy. A current copy, a run with `--force` and a run without `--diff` still exit 0. Blade has no copied files, so it has no `--diff`.
@@ -23,8 +21,8 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ### Copied files changed
 
-- Vue: `FeedGroup.vue`, `FeedMedia.vue`, `body/Image.vue`, `shared/body.ts`
-- React: `FeedGroup.tsx`, `FeedMedia.tsx`, `body/index.tsx`, `shared/body.ts`
+- Vue: `FeedGroup.vue`, `FeedMedia.vue`, `body/Image.vue`, `shared/body.ts`, `keys.ts`
+- React: `FeedGroup.tsx`, `FeedMedia.tsx`, `body/index.tsx`, `shared/body.ts`, `context.tsx`
 
 ## v0.20.4 - 2026-12-15
 
