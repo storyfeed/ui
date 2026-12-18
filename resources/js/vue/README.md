@@ -158,7 +158,9 @@ trailing rail; a next cursor keeps it connected to the pager.
 
 `--sf-font-size` (default `1rem`) scales the whole feed, and every row sizes
 from it, never from the host page: headline 1em, meta and bodies 0.875em,
-footnotes and captions 0.75em (see the root README's type scale). Verbatim
+footnotes and captions 0.75em (see the root README's type scale). Bodies size
+their text in em from the text around them, so a body component mounted on its
+own, outside a kit row, follows its host's `font-size`. Verbatim
 Prose uses `--sf-code-bg`/`--sf-code-fg`. Flowing text is never
 capped; code and verbatim blocks scroll past `--sf-prose-max-h` (default `24rem`),
 and a body's own `$meta.maxHeight` overrides either; see the root README.

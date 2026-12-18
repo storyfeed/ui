@@ -13,7 +13,7 @@
     // A link without an href goes to the body's own entity.
     $link = \Storyfeed\Ui\Support\Links::body($body['action']['link'] ?? null, $entity);
     $href = $link['href'] ?? null;
-    $attributes = $attributes->class(($subject || $content) ? 'sf-cta mt-1.5 flex min-w-0 max-w-128 flex-col items-start gap-1 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3 [overflow-wrap:anywhere]' : '');
+    $attributes = $attributes->class(($subject || $content) ? 'sf-cta mt-1.5 flex min-w-0 max-w-128 flex-col items-start gap-1 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3 [overflow-wrap:anywhere] [--text-sm:0.875em] [--text-xs:0.75em]' : '');
     $linkAttributes = $link['attributes'] ?? [];
 @endphp
 @if ($subject || $content)
@@ -29,5 +29,5 @@
 @endif
     </div>
 @elseif ($label && $href)
-    <a href="{{ $href }}" data-sf-cta-action {{ (new \Illuminate\View\ComponentAttributeBag($linkAttributes))->class('sf-cta__action inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring') }}>{{ $label }}<span aria-hidden="true">→</span></a>
+    <a href="{{ $href }}" data-sf-cta-action {{ (new \Illuminate\View\ComponentAttributeBag($linkAttributes))->class('sf-cta__action inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [--text-sm:0.875em] [--text-xs:0.75em]') }}>{{ $label }}<span aria-hidden="true">→</span></a>
 @endif

@@ -173,7 +173,8 @@ payload keys are ignored.
 
 `dividers={{ [itemId]: 'History' }}` draws labels before items. Day headings
 and these labels branch off the rail by default; `dividerStyle="dot"` draws a
-dot on the rail instead. Root utility properties
+dot on the rail instead. Body components size their text in em, so one mounted
+on its own, outside a kit row, follows its host's `font-size`. Root utility properties
 `--sf-font-size`, `--sf-prose-max-h`, `--sf-image-max-h`, `--sf-gutter`, `--sf-gap`, `--sf-disc`, `--sf-badge`, `--sf-badge-face`, `--sf-well`, `--sf-well-border`, `--sf-body-pt`, `--sf-body-leading`, `--sf-body-color`, `--sf-row-gap`, `--sf-rail-line-offset` and `--sf-rail-line-width` match Vue.
 Glyph intent stays an app-owned `data-sf-intent`; edit `FeedIcon.tsx` to change
 icon mapping. Avatars read `media.initials` and `media.color` first, then the

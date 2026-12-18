@@ -960,9 +960,9 @@ test('hosts can opt in to figure MediaObjects and file chips; the default keeps 
         return renderToString(app);
     };
     const card = await draw();
-    assert.match(card, /class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3"/);
+    assert.match(card, /class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3 \[--text-sm:0\.875em\] \[--text-xs:0\.75em\]"/);
     assert.match(card, /line-clamp-3/);
-    assert.match(card, /<p class="sf-file m-0 text-sm text-muted-foreground"[^>]*>layout\.pdf/);
+    assert.match(card, /<p class="sf-file m-0 text-sm text-muted-foreground \[--text-sm:0\.875em\] \[--text-xs:0\.75em\]"[^>]*>layout\.pdf/);
     assert.doesNotMatch(card, /<svg|max-h-72/);
     const figure = await draw({ FEED_MEDIA_OBJECT_PLACEMENT: 'figure', FEED_FILE_APPEARANCE: 'chip' });
     const root = figure.match(/class="(sf-media-object [^"]*)"/)[1];
@@ -1063,7 +1063,7 @@ test('MediaObject footnotes stand alone, resolve links and keep strings unlinked
         ['See full discussion', '/current', null],
     ]) {
         const html = await renderRaw(path, { payload: { footnote }, entityUrl });
-        assert.match(html, /<p class="sf-media-object__footnote mt-0.5 mb-0 text-xs leading-\[1.6\] text-muted-foreground">/);
+        assert.match(html, /<p class="sf-media-object__footnote mt-0.5 mb-0 text-xs leading-\[1.6\] text-muted-foreground \[--text-sm:0\.875em\] \[--text-xs:0\.75em\]">/);
         assert.match(html, /See full discussion/);
         assert.doesNotMatch(html, /<div|border-border|bg-muted|p-3/);
         if (href) assert.ok(html.includes(`href="${href}"`));
@@ -1071,7 +1071,7 @@ test('MediaObject footnotes stand alone, resolve links and keep strings unlinked
     }
     assert.equal((await renderRaw(path, { payload: {} })).replace(/<!--.*?-->/g, ''), '');
     const html = await renderRaw(path, { payload: { content: 'Discussion summary', footnote: { label: 'Read more', href: '/discussion' } } });
-    assert.ok(html.includes('<div class="sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3">'));
+    assert.ok(html.includes('<div class="sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3 [--text-sm:0.875em] [--text-xs:0.75em]">'));
     assert.match(html, /sf-media-object__content[^>]*>Discussion summary/);
     assert.match(html, /sf-media-object__footnote[^>]*><a href="\/discussion"[^>]*>Read more<\/a><\/p>/);
 });
@@ -1440,7 +1440,7 @@ test('an Image body draws its picture through a host media seam with its sizing 
 
 test('an Image body without a media seam keeps its own picture markup', async () => {
     const html = await renderRaw('/resources/js/vue/body/Image.vue', { payload: { $v: 3, src: '/dal.jpg', alt: 'Dal', width: 800, height: 600, caption: 'Fresh dal', $meta: { size: 'thumbnail' } } });
-    assert.equal(html, '<figure class="sf-image m-0 [--sf-image-width:var(--sf-image-size-thumbnail,6rem)] [--sf-image-height:var(--sf-image-size-thumbnail-height,6rem)]"><img class="block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))] rounded-lg" src="/dal.jpg" alt="Dal" width="800" height="600" loading="lazy"><figcaption class="mt-2 text-xs leading-[1.6] text-muted-foreground">Fresh dal</figcaption></figure>');
+    assert.equal(html, '<figure class="sf-image m-0 [--text-sm:0.875em] [--text-xs:0.75em] [--sf-image-width:var(--sf-image-size-thumbnail,6rem)] [--sf-image-height:var(--sf-image-size-thumbnail-height,6rem)]"><img class="block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))] rounded-lg" src="/dal.jpg" alt="Dal" width="800" height="600" loading="lazy"><figcaption class="mt-2 text-xs leading-[1.6] text-muted-foreground">Fresh dal</figcaption></figure>');
 });
 
 // A host that clips its feed (a slide, a carousel) loads pictures eagerly: a lazy one out of view never loads.

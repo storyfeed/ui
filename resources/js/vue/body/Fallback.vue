@@ -7,5 +7,5 @@ defineProps<{ payload: Record<string, any> }>()
 </script>
 
 <template>
-    <p class="sf-body-fallback m-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">{{ fallbackOf(payload) }}</p>
+    <p class="sf-body-fallback m-0 text-sm text-muted-foreground [overflow-wrap:anywhere] [--text-sm:0.875em] [--text-xs:0.75em]">{{ fallbackOf(payload) }}</p>
 </template>
