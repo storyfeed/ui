@@ -70,9 +70,33 @@ test('diff prints a unified app to kit patch without overwriting edits', functio
     mkdir($this->kitPath);
     file_put_contents($this->kitPath.'/FeedStream.vue', "app-owned\n");
     $exit = Artisan::call('storyfeed:ui', ['kit' => 'vue', '--path' => $this->kitPath, '--diff' => true]);
-    expect($exit)->toBe(0);
+    expect($exit)->toBe(1);
     expect(Artisan::output())->toContain('--- app/FeedStream.vue', '+++ kit/FeedStream.vue', '-app-owned', '@@');
     expect(file_get_contents($this->kitPath.'/FeedStream.vue'))->toBe("app-owned\n");
+});
+
+// A host's CI runs --diff to catch a stale copy: drift fails, a current copy passes.
+test('diff fails on a drifted or incomplete copy and passes on a current one', function () {
+    foreach (['vue' => 'FeedStream.vue', 'react' => 'FeedStream.tsx'] as $kit => $file) {
+        $path = $this->kitPath.'/'.$kit;
+        Artisan::call('storyfeed:ui', ['kit' => $kit, '--path' => $path]);
+        expect(Artisan::call('storyfeed:ui', ['kit' => $kit, '--path' => $path, '--diff' => true]))->toBe(0, "{$kit}: a current copy passes");
+
+        file_put_contents($path.'/shared/messages.ts', 'translated');
+        expect(Artisan::call('storyfeed:ui', ['kit' => $kit, '--path' => $path, '--diff' => true]))->toBe(1, "{$kit}: an edited file fails");
+        expect(Artisan::output())->toContain('--- app/shared/messages.ts', 'differs from the '.$kit.' kit: 1 kept, 0 missing');
+        expect(file_get_contents($path.'/shared/messages.ts'))->toBe('translated');
+
+        unlink($path.'/shared/messages.ts');
+        unlink($path.'/'.$file);
+        expect(Artisan::call('storyfeed:ui', ['kit' => $kit, '--path' => $path, '--diff' => true]))->toBe(1, "{$kit}: a missing file fails");
+        expect(Artisan::output())->toContain('0 kept, 2 missing');
+
+        expect(Artisan::call('storyfeed:ui', ['kit' => $kit, '--path' => $path, '--diff' => true]))->toBe(0, "{$kit}: the written copy is current");
+        file_put_contents($path.'/'.$file, 'app-owned');
+        expect(Artisan::call('storyfeed:ui', ['kit' => $kit, '--path' => $path, '--diff' => true, '--force' => true]))->toBe(0, "{$kit}: --force brings the copy up to date");
+        expect(Artisan::call('storyfeed:ui', ['kit' => $kit, '--path' => $path]))->toBe(0, "{$kit}: a plain copy still succeeds");
+    }
 });
 
 test('default path is the app components directory', function () {

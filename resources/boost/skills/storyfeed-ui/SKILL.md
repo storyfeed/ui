@@ -12,7 +12,7 @@ description: Render Storyfeed activity feeds with storyfeed/ui's Blade, Vue or R
 - Tailwind CSS v4 is mandatory. The kits ship literal Tailwind utilities and no stylesheet: there is nothing to import. The app's Tailwind build must scan the kit with an `@source` line.
 - Colours come from the Laravel starter-kit tokens (`background`, `foreground`, `card`, `muted`, `muted-foreground`, `primary`, `primary-foreground`, `border`, `ring`). Retune them, and the kit's `--sf-*` variables, in the app's `@theme` or on an element around the feed.
 - Never copy kit markup into app views, never add a CSS file for the feed, and never assert the kit's class names (`sf-*` or utilities) in the app's tests. Assert the app's own output instead, such as the headline text or a link's `href`.
-- A copied kit belongs to the app. Re-run the copy command with `--diff` to review an update, and `--force` to replace files the app edited.
+- A copied kit belongs to the app. Re-run the copy command with `--diff` to review an update (it exits 1 when the copy differs from the kit, so CI can catch a stale copy), and `--force` to replace files the app edited.
 
 ## Install a kit
 

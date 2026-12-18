@@ -14,7 +14,8 @@ it. The command copies the framework-free core into `shared/` within that
 destination and rewrites the kit's relative imports, so the copy is self-contained.
 Commit the copied files. Rerunning adds missing files, skips identical files, and
 keeps and reports differing files, including shared translations. Use `--diff`
-to review changes and `--force` to replace your edits.
+to review changes (it exits 1 when the copy has drifted, for CI) and `--force`
+to replace your edits.
 
 Register the Typography plugin and, if needed, the kit in `resources/css/app.css`:
 
