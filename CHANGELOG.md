@@ -9,6 +9,8 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ## Unreleased
 
+## v0.21.0 - 2026-12-18
+
 ### Added
 
 - `--sf-image-max-h` caps every picture's height from the feed or any element around it, in Blade, Vue and React: a slide or a fixed panel sets it to the room it has. It lowers each size's height limit (thumbnail to full, from the feed or the body) and never raises it, applies to unsized pictures, and reaches Image bodies and `FeedMedia`. Pictures keep their ratio and are never cropped. A host's own `--sf-image-height` still reaches only unsized pictures, since each size sets it for its picture; the README now says so. Unset, nothing changes.
