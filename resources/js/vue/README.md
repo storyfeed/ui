@@ -218,7 +218,9 @@ Both reach expanded members. See the root README's
 [Progress / steps recipe](../../../README.md#progress--steps).
 
 `interactive` defaults to true. Set it false for a static feed; `collapsed`
-selects its initial group state (null opens static groups). Collapsed members
+selects the group state (null opens static groups), and a mounted group follows
+later changes with the same morph as a click; a reader's toggle stands until
+`collapsed` changes again. Collapsed members
 stay in the HTML with `hidden print:block`, so print needs no JavaScript.
 `:media-objects="false"` leaves MediaObject bodies out of rows, groups and
 expanded members, with no `.sf-media-object` markup.

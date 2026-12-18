@@ -13,11 +13,14 @@ export default function App() {
     // The motion harness (ui#30) stands in for a host: a Live arrival at the
     // head, and a page of older activity under the rest.
     const [main, setMain] = useState(payload.items as FeedNode[]);
+    // A host opening or closing a case's groups after they mount, by case name.
+    const [collapsedCases, setCollapsedCases] = useState<Record<string, boolean | null>>({});
     useEffect(() => {
         (window as any).storyfeedWorkbench = {
             arrive: () => setMain((now) => [copy(payload.items[1]), ...now]),
             page: () => setMain((now) => [...now, ...payload.items.slice(2, 4).map(copy)]),
             // One more member in the first group: "and 4 more" becomes "and 5 more".
+            collapse: (name: string, value: boolean | null) => setCollapsedCases((now) => ({ ...now, [name]: value })),
             grow: () => setMain((now) => now.map((node, i) => (i === now.findIndex((n) => n.kind === 'group') ? grown(node) : node))),
         };
     }, []);
@@ -96,7 +99,7 @@ export default function App() {
                                 childRail: example.childRail,
                                 grouped: example.grouped ?? false,
                                 interactive: example.interactive ?? true,
-                                collapsed: example.collapsed ?? null,
+                                collapsed: (example.name in collapsedCases ? collapsedCases[example.name] : example.collapsed) ?? null,
                             })}
                         </section>
                     ))}

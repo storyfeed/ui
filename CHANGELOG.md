@@ -13,9 +13,14 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 - `php artisan storyfeed:ui vue --diff` and `storyfeed:ui react --diff` exit with status 1 when the copy has drifted from the kit: a file that differs (kept, with its diff printed) or one that was missing (written). A host's CI can run it to catch a stale copy. A current copy, a run with `--force` and a run without `--diff` still exit 0. Blade has no copied files, so it has no `--diff`.
 
+### Fixed
+
+- A mounted group follows later changes to its `collapsed` prop (and the payload's `expanded`), in Vue and React. It read them once, when it mounted, so a host could not open a group afterwards, from a presentation's build step or for a Live feed's newest burst, without remounting the row and losing the morph. The change now runs the same morph as a click. A reader's toggle in between stands until the host changes `collapsed` again, and asking for the state that already shows does nothing. Blade draws `collapsed` on the server, so it is unchanged.
+
 ### Copied files changed
 
-- None.
+- Vue: `FeedGroup.vue`
+- React: `FeedGroup.tsx`
 
 ## v0.20.4 - 2026-12-15
 

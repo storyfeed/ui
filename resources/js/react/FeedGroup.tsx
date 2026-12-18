@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type MouseEvent, type SyntheticEvent } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent, type SyntheticEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { GroupNode } from '../shared/types';
 import { actorStrip } from '../shared/actors';
@@ -40,6 +40,17 @@ export default function FeedGroup({
     // The summary's own toggle is cancelled so the change lands inside the transition.
     const row = useRef<HTMLDivElement>(null);
     const toggleOpen = () => morph(row.current, () => flushSync(() => setOpen((value) => !value)));
+    // The group follows each later change to what the host and the payload ask
+    // for, with the same morph. A reader's toggle stands until the host asks
+    // again; a request for what already shows does nothing.
+    const requested = useRef(open);
+    useEffect(() => {
+        if (requested.current === open) return;
+        requested.current = open;
+        if (open === isOpen) return;
+        // A microtask, so flushSync runs outside React's commit and the change lands inside the transition.
+        queueMicrotask(() => morph(row.current, () => flushSync(() => setOpen(open))));
+    }, [open]);
     const onSummaryClick = (event: MouseEvent<HTMLElement>) => {
         event.preventDefault();
         toggleOpen();
