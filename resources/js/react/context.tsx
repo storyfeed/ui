@@ -29,6 +29,8 @@ export interface FeedOptions {
     FEED_MEDIA_OBJECT_PLACEMENT?: 'beside' | 'below' | 'figure';
     /** How FileAttachment bodies draw: a muted line (`text`, default) or a bordered `chip` with a file icon. */
     FEED_FILE_APPEARANCE?: 'text' | 'chip';
+    /** How Image bodies load their picture: `lazy` (default) or `eager`, for a host that clips its feed (a slide, a carousel). */
+    FEED_IMAGE_LOADING?: 'lazy' | 'eager';
     /** Who is reading the feed (ui#75): headlines name that entity "You". */
     FEED_VIEWER?: FeedViewer | null;
 }

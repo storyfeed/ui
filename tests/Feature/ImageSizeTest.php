@@ -62,3 +62,21 @@ it('lets a custom Image renderer reuse media sizing and keep its link', function
         }
     }
 });
+
+// A host that clips its feed (a slide, a carousel) loads pictures eagerly: a lazy one out of view never loads.
+it('loads Image bodies lazily unless the feed or the body asks for eager', function () {
+    $body = ['$body' => 'Storyfeed/Body/Image', '$v' => 3, 'src' => '/fair.jpg'];
+    $object = ['type' => 'project', 'id' => '1', 'label' => 'Maple Fair', 'body' => [$body]];
+    $member = ['kind' => 'activity', 'id' => 'm1', 'headline' => 'Updated Maple Fair', 'object' => $object];
+    $items = [
+        FeedItem::of(['kind' => 'activity', 'id' => 'a1', 'headline' => 'Updated Maple Fair', 'object' => $object]),
+        FeedItem::of(['kind' => 'group', 'id' => 'g1', 'headline' => 'Updates', 'count' => 1, 'expanded' => true, 'children' => [$member]]),
+    ];
+
+    $lazy = render_image_size('<x-storyfeed::feed :items="$items" />', compact('items'));
+    expect(substr_count($lazy, 'loading="lazy"'))->toBe(2)->and($lazy)->not->toContain('loading="eager"');
+    $eager = render_image_size('<x-storyfeed::feed :items="$items" image-loading="eager" />', compact('items'));
+    expect(substr_count($eager, 'loading="eager"'))->toBe(2, 'a row and a group member')->and($eager)->not->toContain('loading="lazy"', 'image-loading=');
+    expect(render_image_size('<x-storyfeed::body :body="$body" image-loading="eager" />', compact('body')))->toContain('loading="eager"')->not->toContain('image-loading');
+    expect(render_image_size('<x-storyfeed::body :body="$body" image-loading="soon" />', compact('body')))->toContain('loading="lazy"');
+});

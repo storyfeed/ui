@@ -1,4 +1,4 @@
-@aware(['imageSize' => 'full'])
+@aware(['imageSize' => 'full', 'imageLoading' => 'lazy'])
 @props(['activity', 'last' => false, 'dense' => false, 'mediaObjects' => true, 'rail' => null, 'timezone' => null, 'year' => 'auto', 'renderers' => [], 'removed' => null])
 @php
     $activity = \Storyfeed\Support\FeedItem::of($activity);
@@ -46,9 +46,9 @@
 @if (isset($renderers['body'])){!! $renderers['body']($activity) !!}
 @endif
         {{ $slot }}
-@foreach ($forms as $body)<x-storyfeed::body :body="$body" :renderer="$renderers['form'] ?? null" :media-renderer="$renderers['media'] ?? null" :file-labeller="$renderers['fileLabel'] ?? null" />
+@foreach ($forms as $body)<x-storyfeed::body :body="$body" :renderer="$renderers['form'] ?? null" :media-renderer="$renderers['media'] ?? null" :file-labeller="$renderers['fileLabel'] ?? null" :image-loading="$imageLoading" />
 @endforeach
-@foreach ($bodies as $body)<x-storyfeed::body :body="$body" :entity="$object" :renderer="$renderers['form'] ?? null" :media-renderer="$renderers['media'] ?? null" :file-labeller="$renderers['fileLabel'] ?? null" />
+@foreach ($bodies as $body)<x-storyfeed::body :body="$body" :entity="$object" :renderer="$renderers['form'] ?? null" :media-renderer="$renderers['media'] ?? null" :file-labeller="$renderers['fileLabel'] ?? null" :image-loading="$imageLoading" />
 @endforeach
 @if ($icon)</div></div>
 @endif

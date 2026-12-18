@@ -165,7 +165,7 @@ export function FileAttachment({ payload, appearance }: BodyProps) {
 const PICTURE_CLASSES =
     'block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))] rounded-lg';
 export function Image({ payload, entityMedia }: BodyProps) {
-    const { FEED_MEDIA: Media } = useFeedOptions();
+    const { FEED_MEDIA: Media, FEED_IMAGE_LOADING: loading = 'lazy' } = useFeedOptions();
     const caption =
         typeof payload.caption === 'string' ? payload.caption : null;
     // Its own `src`, else the entity's slot it names (see `pictureOf()`).
@@ -190,7 +190,7 @@ export function Image({ payload, entityMedia }: BodyProps) {
                 alt={picture.alt}
                 width={picture.width ?? undefined}
                 height={picture.height ?? undefined}
-                loading="lazy"
+                loading={loading}
             />
             )}
             {caption && (

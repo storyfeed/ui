@@ -91,6 +91,9 @@ All provider names retain the Vue seams' meaning:
   `'figure'` drops the card: subject, the picture at full width (up to 18rem
   tall), the whole text, the footnote, then the files.
   The `MediaObject` component's `imagePlacement` prop takes precedence.
+- `FEED_IMAGE_LOADING`: `'lazy'` (default) or `'eager'` for Image bodies. Use
+  `'eager'` when the host clips its feed, such as a slide: a lazy picture
+  inside a clipping parent never loads.
 - `FEED_FILE_APPEARANCE`: `'text'` (default, a muted line) or `'chip'` (a
   bordered chip with a file icon) for FileAttachment bodies. The
   `FileAttachment` component's `appearance` prop takes precedence. A

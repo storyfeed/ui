@@ -137,7 +137,7 @@ export default function History({ feed }: { feed: FeedPagePayload | FeedPayload 
 
 Function components work with Inertia 2/3's React adapter and the Laravel React
 starter kit. `FeedProvider` supplies the `FEED_LINK`, `FEED_BODIES`, `FEED_COMPONENTS`, `FEED_NOW`,
-`FEED_FILE_LABELLER`, `FEED_FILE_APPEARANCE` and `FEED_MEDIA_OBJECT_PLACEMENT` seams, and the
+`FEED_FILE_LABELLER`, `FEED_FILE_APPEARANCE`, `FEED_IMAGE_LOADING` and `FEED_MEDIA_OBJECT_PLACEMENT` seams, and the
 `headlineText` option ([Headline text](#headline-text)). `body`, `annotations`
 and `time` render props replace Vue slots. Groups use native `<details>`.
 The initial SSR/hydration render uses stable ISO dates; after mount, labels
@@ -894,6 +894,15 @@ No extra stylesheet import is needed.
 and React `<FeedStream imageSize="card" />` set the default for that feed.
 `Image::size('inline')` on a body wins; explicit `full` overrides a feed default.
 Without either choice the picture renders as before. Unknown payload sizes inherit.
+
+Image bodies load lazily, so a picture far down a long feed waits until the
+reader scrolls near it. A host that clips its feed, such as a presentation slide
+or a carousel, should load them eagerly: a browser never loads a lazy picture
+hidden inside a clipping parent, so it stays blank when the slide reveals it.
+Set `<x-storyfeed::feed image-loading="eager" />` (or `image-loading` on
+`<x-storyfeed::body>`), provide `FEED_IMAGE_LOADING` with `'eager'` in Vue, or pass
+`FEED_IMAGE_LOADING="eager"` to React's `FeedProvider`. `FeedMedia` pictures in
+Vue and React already load eagerly.
 
 | Size | Use | Max width | Max height |
 | --- | --- | --- | --- |

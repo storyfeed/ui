@@ -18,16 +18,18 @@ final class Bodies
      * @param  array<array-key, mixed>  $body
      * @param  (callable(array<array-key, mixed>, string): string)|null  $mediaRenderer
      * @param  (callable(array{name: ?string, mediaType: ?string}): ?string)|null  $fileLabeller
+     * @param  string  $imageLoading  An Image body's `loading`: `lazy`, or `eager` for a host that clips its feed.
      */
-    public static function render(string $component, array $body, ?Entity $entity = null, ?callable $mediaRenderer = null, ?callable $fileLabeller = null): string
+    public static function render(string $component, array $body, ?Entity $entity = null, ?callable $mediaRenderer = null, ?callable $fileLabeller = null, string $imageLoading = 'lazy'): string
     {
         if (! in_array($component, ['storyfeed::body.image', 'storyfeed::body.media-object'], true)) {
             $mediaRenderer = null;
         }
 
         $labeller = $component === 'storyfeed::body.file-attachment' ? $fileLabeller : null;
+        $loading = $component === 'storyfeed::body.image' ? $imageLoading : null;
 
-        return Blade::render('<x-dynamic-component :component="$component" :body="$body" :entity="$entity" :media-renderer="$mediaRenderer" :labeller="$labeller" />', compact('component', 'body', 'entity', 'mediaRenderer', 'labeller'));
+        return Blade::render('<x-dynamic-component :component="$component" :body="$body" :entity="$entity" :media-renderer="$mediaRenderer" :labeller="$labeller" :loading="$loading" />', compact('component', 'body', 'entity', 'mediaRenderer', 'labeller', 'loading'));
     }
 
     /**
