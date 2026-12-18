@@ -180,6 +180,24 @@ export interface GroupNode extends BaseNode {
     distinct: Partial<Record<FeedRole, number>> & { featured?: number };
     /** How many of the distinct entities per role are tombstones. */
     distinct_tombstoned?: Partial<Record<FeedRole, number>>;
+    /**
+     * A day summary row (`axis: "summary"`, from core v0.11's digest): names
+     * no verb or headline, and reads as its actors, then each verb's phrase in
+     * order. Current core no longer emits it; payloads that carry it still render.
+     */
+    phrases?: FeedPhrase[] | null;
+    /** More verbs than phrases: the sentence ends "and N more" activities. */
+    phrases_truncated?: boolean;
+}
+
+/** One verb's part of a day summary: its own grammar, sample and totals. */
+export interface FeedPhrase {
+    verb: string;
+    count: number;
+    headline_template: string | null;
+    headline: string | null;
+    sample: Partial<Record<FeedRole, FeedEntity[]>>;
+    distinct: Partial<Record<FeedRole, number>>;
 }
 
 export type FeedNode = ActivityNode | GroupNode;

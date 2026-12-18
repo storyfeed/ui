@@ -53,7 +53,7 @@ const slots = computed(() =>
 // to summarize, so it opens on its members instead of hiding them behind a
 // count. Reachable by design — the payload contract requires renderers to
 // handle it, and it is not an error state.
-const unnamed = computed(() => !props.item.headline_template && !props.item.headline);
+const unnamed = computed(() => !props.item.headline_template && !props.item.headline && !props.item.phrases?.length);
 
 // The members' container, which both toggles control (ui#27).
 const membersId = `sf-members-${useId()}`;
@@ -190,12 +190,14 @@ const hiddenBeyondChildren = computed(
                     :distinct="item.distinct"
                     :count="item.count"
                     :verb="item.verb"
+                    :phrases="item.phrases"
+                    :phrases-truncated="item.phrases_truncated"
                     aggregate
                 />
             </div>
             <FeedMeta
                 :node="item"
-                :templates="[item.headline_template]"
+                :templates="[item.headline_template, ...(item.headline_template || item.headline ? [] : (item.phrases ?? []).map((phrase) => phrase.headline_template))]"
             >
                 <template v-if="$slots.time">
                     <slot name="time" :node="item" :label="time.label.value" />

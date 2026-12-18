@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type {
     FeedEntities,
     FeedEntity,
+    FeedPhrase,
     FeedRole,
     FeedSingularRole,
 } from '../shared/types';
@@ -55,7 +56,12 @@ export interface HeadlineProps {
     aggregate?: boolean;
     /** Literal values for named tokens; rendered as plain text, never as markup. */
     bindings?: Record<string, string> | null;
+    /** A day summary's per-verb phrases, read after its actors when it has no grammar of its own. */
+    phrases?: FeedPhrase[] | null;
+    phrasesTruncated?: boolean;
 }
+/** What list and count tokens read: the node's own aggregate, or one summary phrase's. */
+type Source = Pick<FeedPhrase, 'sample' | 'distinct'> & { count?: number };
 const roles = [
     'actor',
     'object',
@@ -77,11 +83,13 @@ export default function FeedHeadline({
     verb,
     aggregate,
     bindings,
+    phrases,
+    phrasesTruncated,
 }: HeadlineProps) {
     const { FEED_VIEWER: viewer = null, headlineText = (text: string) => text } = useFeedOptions();
-    let content: ReactNode;
-    if (template)
-        content = template
+    // `first` says whether the template opens the sentence, where "You" is capitalised.
+    const parse = (template: string, { sample = {}, distinct = {}, count = 0 }: Source, first = true): ReactNode[] =>
+        template
             .split(/(:[a-z_]+)/g)
             .filter(Boolean)
             .map((segment, i) => {
@@ -92,7 +100,7 @@ export default function FeedHeadline({
                     roles.includes(role) &&
                     isViewer(viewer, entities[role as FeedSingularRole])
                 )
-                    part = <span data-sf-subject="" className={VIEWER_CLASSES}>{you(i === 0)}</span>;
+                    part = <span data-sf-subject="" className={VIEWER_CLASSES}>{you(first && i === 0)}</span>;
                 else if (segment.startsWith(':') && roles.includes(role))
                     part = (
                         <EntityLink
@@ -110,7 +118,7 @@ export default function FeedHeadline({
                         <EntityList
                             entities={list}
                             viewer={viewer}
-                            first={i === 0}
+                            first={first && i === 0}
                             overflow={Math.max(
                                 0,
                                 (distinct[role as FeedRole] ?? 0) - list.length,
@@ -130,6 +138,26 @@ export default function FeedHeadline({
                 else part = headlineText(segment);
                 return <Fragment key={i}>{part}</Fragment>;
             });
+    const shownPhrases = template || headline ? [] : (phrases ?? []);
+    // A day summary reads as its actors, then each verb's phrase in order:
+    // "Jasper shipped Manifest and pitched Manifest to Laracon US 2026".
+    // Truncated phrases end "and N more", counting the activities left over.
+    const more = phrasesTruncated ? Math.max(0, count - shownPhrases.reduce((sum, phrase) => sum + phrase.count, 0)) : 0;
+    let content: ReactNode;
+    if (template) content = parse(template, { sample, distinct, count });
+    else if (shownPhrases.length > 0)
+        content = (
+            <>
+                {parse(':actors', { sample, distinct, count })}
+                {shownPhrases.map((phrase, i) => (
+                    <Fragment key={i}>
+                        {i === 0 ? ' ' : i === shownPhrases.length - 1 && more === 0 ? ' and ' : ', '}
+                        {phrase.headline_template ? parse(phrase.headline_template, phrase, false) : headlineText(phrase.headline ?? phrase.verb)}
+                    </Fragment>
+                ))}
+                {more > 0 ? <> and <span data-sf-part="more">{more}</span> more</> : ''}
+            </>
+        );
     else if (headline) content = headlineText(headline);
     else
         content =

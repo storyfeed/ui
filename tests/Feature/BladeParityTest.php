@@ -430,7 +430,8 @@ it('renders groups without retired fields and ignores unknown extra keys', funct
         $html = Blade::render($template, compact('item'));
         expect($html)->toContain('Child update', '…and 2 more not shown')
             ->and($item)->not->toHaveKeys(['phrases', 'phrases_truncated', 'period']);
-        $item += ['phrases' => [['headline_template' => 'Retired sentence', 'count' => 3]], 'phrases_truncated' => true, 'period' => 'day', 'future_field' => ['unknown' => true]];
+        // A group with its own grammar keeps it over a day summary's phrases.
+        $item += ($headline === [] ? [] : ['phrases' => [['headline_template' => 'Retired sentence', 'count' => 3]], 'phrases_truncated' => true]) + ['period' => 'day', 'future_field' => ['unknown' => true]];
         expect(Blade::render($template, compact('item')))->toBe($html);
     }
 });
@@ -719,4 +720,34 @@ it('meets the Refactoring UI fixes: lifted wells, on-scale name tiles, edged dar
     expect($strip)->toContain('sf-media-strip__name', 'rounded-lg bg-muted', 'text-xs')->not->toContain('text-[length:--spacing(2.75)]');
     $item = ['kind' => 'activity', 'headline' => 'Posted', 'actor' => ['type' => 'user', 'id' => 'ada', 'label' => 'Ada']];
     expect(Blade::render('<x-storyfeed::item :item="$item" rail="actor" />', compact('item')))->toContain('ring-background dark:inset-ring dark:inset-ring-white/20');
+});
+
+it('reads a day summary as its actors, then each verb\'s phrase, and starts it closed', function () {
+    $ada = ['type' => 'user', 'id' => '1', 'label' => 'Ada Lovelace', 'url' => null];
+    $atlas = ['type' => 'app', 'id' => 'atlas', 'label' => 'Atlas', 'url' => null];
+    $phrases = [
+        ['verb' => 'app.shipped', 'count' => 1, 'headline_template' => 'shipped :objects', 'headline' => null, 'sample' => ['objects' => [$atlas]], 'distinct' => ['objects' => 1]],
+        ['verb' => 'app.pitched', 'count' => 2, 'headline_template' => 'pitched :objects to :targets', 'headline' => null, 'sample' => ['objects' => [$atlas], 'targets' => [['type' => 'event', 'id' => 'conf', 'label' => 'Laracon', 'url' => null]]], 'distinct' => ['objects' => 3, 'targets' => 1]],
+        ['verb' => 'review', 'count' => 2, 'headline_template' => 'reviewed :count pull requests', 'headline' => null, 'sample' => [], 'distinct' => []],
+    ];
+    $day = fn (array $phrases, bool $more = false, array $extra = []): array => $extra + [
+        'kind' => 'group', 'id' => 'day', 'axis' => 'summary', 'period' => 'day', 'verb' => null, 'headline_template' => null, 'headline' => null, 'count' => 6,
+        'children' => [['kind' => 'activity', 'id' => 'c', 'headline' => 'Member', 'actor' => $ada]], 'children_truncated' => true,
+        'sample' => ['actors' => [$ada]], 'distinct' => ['actors' => 1], 'phrases' => $phrases, 'phrases_truncated' => $more,
+    ];
+    $head = function (array $item): string {
+        preg_match('/<div class="sf-head[^"]*">(.*?)<\/div>/s', Blade::render('<x-storyfeed::group :group="$item" />', compact('item')), $match);
+
+        return trim((string) preg_replace('/\s+/', ' ', strip_tags($match[1] ?? '')));
+    };
+
+    // Each phrase reads its own sample and count; an unregistered phrase names its verb.
+    expect($head($day([$phrases[0], ['headline_template' => null] + $phrases[2]])))->toBe('Ada Lovelace shipped Atlas and review')
+        // Cut phrases end "and N more", the activities the phrases leave over (6 less 5).
+        ->and($head($day($phrases, true)))->toBe('Ada Lovelace shipped Atlas, pitched Atlas and 2 more to Laracon, reviewed 2 pull requests and 1 more')
+        // A summary with grammar of its own keeps it.
+        ->and($head($day($phrases, extra: ['headline' => 'A busy day'])))->toBe('A busy day');
+    // The row names what happened, so it opens on its sentence, not its members.
+    $item = $day($phrases);
+    expect(Blade::render('<x-storyfeed::group :group="$item" />', compact('item')))->not->toMatch('/<details[^>]*\sopen[=> ]/');
 });

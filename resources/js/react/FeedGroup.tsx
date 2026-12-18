@@ -30,7 +30,7 @@ export default function FeedGroup({
     const open =
         item.expanded ||
         (collapsed === null
-            ? !interactive || (!item.headline_template && !item.headline)
+            ? !interactive || (!item.headline_template && !item.headline && !item.phrases?.length)
             : !collapsed);
     // The disclosure's state, shared with the strip's "+N" tile, which opens and
     // closes the members like the summary does (ui#27); `onToggle` keeps it in
@@ -109,11 +109,13 @@ export default function FeedGroup({
                             distinct={item.distinct}
                             count={item.count}
                             verb={item.verb}
+                            phrases={item.phrases}
+                            phrasesTruncated={item.phrases_truncated}
                             aggregate
                         />
                     </div>
                 )}
-                <FeedMeta node={item} templates={[item.headline_template]}>
+                <FeedMeta node={item} templates={[item.headline_template, ...(item.headline_template || item.headline ? [] : (item.phrases ?? []).map((phrase) => phrase.headline_template))]}>
                     {timestamp}
                 </FeedMeta>
                 <FeedActorStrip faces={isOpen ? [] : actors?.faces ?? []} overflow={actors?.overflow} toggle={toggle} />

@@ -1047,8 +1047,9 @@ test('groups render without retired fields and ignore unknown extra keys', async
         const html = await render('/resources/js/vue/FeedGroup.vue', { item });
         assert.match(textOf(html), /35 more not shown/);
         assert.equal(await render('/resources/js/vue/FeedGroup.vue', { item: {
-            ...item, phrases: [{ headline_template: 'Retired sentence', count: 36 }],
-            phrases_truncated: true, period: 'day', future_field: { unknown: true },
+            // A group with its own grammar keeps it over a day summary's phrases.
+            ...item, ...(item.headline_template || item.headline ? { phrases: [{ headline_template: 'Retired sentence', count: 36 }], phrases_truncated: true } : {}),
+            period: 'day', future_field: { unknown: true },
         } }), html);
     }
 });
@@ -1782,4 +1783,29 @@ test('an inline fact with no value shows its placeholder, never "null"', async (
     const html = await renderRaw('/resources/js/vue/body/KeyValue.vue', { payload: { $meta: { layout: 'inline' }, items: [{ key: 'Table', value: null, placeholder: 'not seated' }, { key: 'Party', value: '4' }] } });
     assert.match(html, /not seated/);
     assert.doesNotMatch(html, />null</);
+});
+
+/** A day summary row (core's v0.11 digest): no verb or headline, one phrase per verb. */
+const summaryDay = (phrases, more = false) => ({
+    ...group, id: 'day', axis: 'summary', period: 'day', verb: null, glyph: null, headline_template: null, headline: null, count: 6,
+    children: [activity], children_truncated: true, sample: { actors: [activity.actor] }, distinct: { actors: 1 },
+    phrases, phrases_truncated: more,
+});
+const atlas = { type: 'app', id: 'atlas', label: 'Atlas', url: null };
+const dayPhrases = [
+    { verb: 'app.shipped', count: 1, headline_template: 'shipped :objects', headline: null, sample: { objects: [atlas] }, distinct: { objects: 1 } },
+    { verb: 'app.pitched', count: 2, headline_template: 'pitched :objects to :targets', headline: null, sample: { objects: [atlas], targets: [{ type: 'event', id: 'conf', label: 'Laracon', url: null }] }, distinct: { objects: 3, targets: 1 } },
+    { verb: 'review', count: 2, headline_template: 'reviewed :count pull requests', headline: null, sample: {}, distinct: {} },
+];
+
+test('a day summary reads as its actors, then each verb\'s phrase, and starts closed', async () => {
+    const head = async (item) => textOf((await renderRaw('/resources/js/vue/FeedGroup.vue', { item })).match(/<div class="sf-head[^"]*">([\s\S]*?)<\/div>/)[1]);
+    // Each phrase reads its own sample and count; an unregistered phrase names its verb.
+    assert.equal(await head(summaryDay([dayPhrases[0], { ...dayPhrases[2], headline_template: null }])), 'Ada Lovelace shipped Atlas and review');
+    // Cut phrases end "and N more", the activities the phrases leave over (6 less 5).
+    assert.equal(await head(summaryDay(dayPhrases, true)), 'Ada Lovelace shipped Atlas, pitched Atlas and 2 more to Laracon, reviewed 2 pull requests and 1 more');
+    // The row names what happened, so it opens on its sentence, not its members.
+    assert.doesNotMatch(await renderRaw('/resources/js/vue/FeedGroup.vue', { item: summaryDay(dayPhrases) }), /<details[^>]*\sopen[=> ]/);
+    // A summary with grammar of its own keeps it.
+    assert.equal(await head({ ...summaryDay(dayPhrases), headline: 'A busy day' }), 'A busy day');
 });

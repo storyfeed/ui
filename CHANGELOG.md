@@ -13,6 +13,7 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 - `--sf-image-max-h` caps every picture's height from the feed or any element around it, in Blade, Vue and React: a slide or a fixed panel sets it to the room it has. It lowers each size's height limit (thumbnail to full, from the feed or the body) and never raises it, applies to unsized pictures, and reaches Image bodies and `FeedMedia`. Pictures keep their ratio and are never cropped. A host's own `--sf-image-height` still reaches only unsized pictures, since each size sets it for its picture; the README now says so. Unset, nothing changes.
 - Image bodies can load eagerly, in Blade, Vue and React: `FEED_IMAGE_LOADING` (`'lazy'` or `'eager'`; Vue provide key, React `FeedProvider` option) and Blade's `image-loading` on `<x-storyfeed::feed>` and `<x-storyfeed::body>`. A browser never loads a lazy picture hidden inside a clipping parent, so in a host that clips its feed (a presentation slide, a carousel) a photo lower down stayed blank when the host revealed it. The default stays `'lazy'`, and it reaches expanded group members too.
+- A day summary row (`axis: "summary"`, core v0.11's digest, which current core no longer emits) with no headline of its own reads as its actors, then each verb's phrase from its own sample, in Blade, Vue and React: "Ada shipped Atlas and pitched Atlas to Laracon", ending "and N more" when `phrases_truncated`. It starts closed, like any named group. This reverses the Summary retirement in 6f1ee05 and is parked unmerged.
 
 ### Changed
 
