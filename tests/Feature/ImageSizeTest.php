@@ -80,3 +80,9 @@ it('loads Image bodies lazily unless the feed or the body asks for eager', funct
     expect(render_image_size('<x-storyfeed::body :body="$body" image-loading="eager" />', compact('body')))->toContain('loading="eager"')->not->toContain('image-loading');
     expect(render_image_size('<x-storyfeed::body :body="$body" image-loading="soon" />', compact('body')))->toContain('loading="lazy"');
 });
+
+// A capped picture draws a box of its own shape, as in Vue and React: width follows height, never side bands.
+it('lets an Image body picture shrink its width with its height cap', function () {
+    $body = ['$body' => 'Storyfeed/Body/Image', '$v' => 3, 'src' => '/fair.jpg', 'width' => 604, 'height' => 447];
+    expect(render_image_size('<x-storyfeed::body :body="$body" />', compact('body')))->toContain('class="block w-auto h-auto object-contain ');
+});

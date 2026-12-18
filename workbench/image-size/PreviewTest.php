@@ -26,7 +26,7 @@ final class ImageSizeProject extends Model implements Feedable
 
     public function toFeed(): FeedEntity
     {
-        $body = Image::make(FeedImage::make('media/'.$this->photo, width: 1200, height: 900, alt: 'Street fair project cover'))->caption($this->note);
+        $body = Image::make(FeedImage::make('media/'.str_replace('.jpg', '.svg', $this->photo), width: 1200, height: 900, alt: 'Street fair project cover'))->caption($this->note);
         if (self::$size !== null) {
             $body->size(self::$size);
         }

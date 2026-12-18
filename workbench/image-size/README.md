@@ -29,6 +29,7 @@ verify both limits and an exact frame-to-image fit. JS measurements compile
 only the parent `resources/js` source scan used by vendor-alias imports.
 Results go to `build/image-size/media-measurements.json`.
 
-The workbench photo set is deliberately small (192 by 144). Declared image
-widths enlarge it here so the comparison exposes the display limits; this
-preview is for layout and naming review rather than photo-resolution review.
+The workbench photo set is deliberately small (192 by 144). Pictures never
+draw past their natural size, so `preview.mjs` wraps each photo in a 1200 by 900
+SVG to expose the display limits; this preview is for layout and naming review
+rather than photo-resolution review.
