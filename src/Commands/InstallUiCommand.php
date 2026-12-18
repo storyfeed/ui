@@ -89,6 +89,13 @@ class InstallUiCommand extends Command
             : 'Install React 19, react-dom, lucide-react, micromark with its GFM extensions, sanitize-html and @tailwindcss/typography in your app.');
         $this->line('Copied files belong to your app. Edit freely; rerun with --diff to review updates.');
 
+        // A review that found a stale copy fails, so a host's CI can catch drift.
+        if ($this->option('diff') && ! $this->option('force') && $written + $differs > 0) {
+            $this->error("The copy at {$path} differs from the {$kit} kit: {$differs} kept, {$written} missing and now written.");
+
+            return self::FAILURE;
+        }
+
         return self::SUCCESS;
     }
 
