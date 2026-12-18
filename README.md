@@ -475,6 +475,13 @@ state opens unnamed groups, or all groups when `interactive` is false.
 group. With `:interactive="false"`, no toggle is rendered and only the chosen
 server state is drawn.
 
+In Vue and React, a mounted group follows later changes to `collapsed` (or the
+payload's `expanded`) with the same morph as a click, so a host can open a group
+from a presentation's build step or open a Live feed's newest burst without
+remounting it. A reader's toggle stands until the host changes `collapsed`
+again; asking for the state that already shows does nothing. Blade draws
+`collapsed` on the server.
+
 `media-objects` (React `mediaObjects`, default true) set to false leaves every
 MediaObject body out of rows, groups and their expanded members. No
 `.sf-media-object` markup is drawn at all, so the rest of the row's bodies

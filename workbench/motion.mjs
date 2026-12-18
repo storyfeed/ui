@@ -195,6 +195,48 @@ try {
             await context.close();
         }
 
+        // A host opening a mounted group through `collapsed` (a presentation's build
+        // step, a Live feed opening its newest burst) morphs as a click does, and a
+        // reader's toggle in between stands until the host asks again. Blade's
+        // `collapsed` is drawn on the server, so it has no prop to follow.
+        if (motions.has('morph') && kit !== 'blade') for (const reducedMotion of ['no-preference', 'reduce']) {
+            const label = `${kit} host collapsed${reducedMotion === 'reduce' ? ' with reduced motion' : ''}`;
+            const { context, page, group, errors } = await open(kit, path, { reducedMotion });
+            const host = async value => {
+                await page.evaluate(value => window.storyfeedWorkbench.collapse('Strip: photos uploaded to an album', value), value);
+                await page.waitForTimeout(100);
+                await settled(page);
+            };
+            const morphs = () => page.evaluate(() => window.__morphs.length);
+            const srcs = await group.locator(':scope > .sf-body > .sf-media-strip img').evaluateAll(imgs => imgs.map(img => img.getAttribute('src')));
+            const steps = [];
+            const step = async (name, act) => { await act(); steps.push({ name, shown: await membersShown(group), morphs: await morphs() }); };
+            await step('mounted', async () => {});
+            await step('host opens', () => host(false));
+            const out = reducedMotion === 'reduce' ? null : await morphAt(page, 0);
+            await step('reader closes', async () => { await summaryOf(group).click(); await settled(page); });
+            await step('host asks for closed', () => host(true));
+            await step('host opens again', () => host(false));
+            await step('host closes', () => host(true));
+            const animated = reducedMotion === 'reduce' ? 0 : 1;
+            check(label, () => {
+                assert.deepEqual(steps, [
+                    { name: 'mounted', shown: false, morphs: 0 },
+                    { name: 'host opens', shown: true, morphs: animated },
+                    { name: 'reader closes', shown: false, morphs: 2 * animated },
+                    { name: 'host asks for closed', shown: false, morphs: 2 * animated },
+                    { name: 'host opens again', shown: true, morphs: 3 * animated },
+                    { name: 'host closes', shown: false, morphs: 4 * animated },
+                ]);
+                if (out) {
+                    assert.deepEqual(out.before.map(m => [m.src, m.side]), srcs.map(src => [src, 'strip']), 'the host opening flies the strip tiles');
+                    assert.deepEqual(out.after.map(m => [m.src, m.side]).sort(), srcs.map(src => [src, 'members']).sort(), 'into the member rows');
+                }
+                assert.deepEqual(errors, []);
+            });
+            await context.close();
+        }
+
         // Reduced motion and a browser without the API: an instant swap.
         if (motions.has('morph')) for (const variant of [{ reducedMotion: 'reduce' }, { api: false }]) {
             const label = `${kit} ${variant.api === false ? 'without View Transitions' : 'reduced motion'}`;

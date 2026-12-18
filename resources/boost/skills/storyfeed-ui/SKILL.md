@@ -152,7 +152,7 @@ Retune a size's limits with `--sf-image-size-<name>` and `--sf-image-size-<name>
 | `grouped` | `grouped` | `false` hides day headings |
 | `dividers` | `dividers` | labels drawn before item ids |
 | `divider-style` | `dividerStyle` | `branch` (default) or `dot` |
-| `interactive`, `collapsed` | `interactive`, `collapsed` | group disclosure and its initial state |
+| `interactive`, `collapsed` | `interactive`, `collapsed` | group disclosure and its state; Vue and React groups follow later changes with the toggle's morph |
 
 **Custom rows.** Vue's `#marker` slot (`{ node, isLast }`) and React's `marker` replace the disc and badge; Vue's `#headline` slot (`{ node }`) and React's `headline` replace the headline, and an empty one draws no head row. Blade takes `marker` and `headline` keys in `renderers`.
 

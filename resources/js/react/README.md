@@ -216,8 +216,9 @@ applies the body's own size, and the frame follows the picture. See the root
 README's [custom Image examples](../../../README.md#custom-image-renderers).
 
 `interactive` defaults to true and keeps native `<details>` with its print
-rules. Set false for a static feed; `collapsed` sets the initial group state
-(null opens static groups). Static collapsed members stay in the HTML with
+rules. Set false for a static feed; `collapsed` sets the group state (null
+opens static groups), and a mounted group follows later changes with the same
+morph as a click; a reader's toggle stands until `collapsed` changes again. Static collapsed members stay in the HTML with
 `hidden print:block`, so print needs no JavaScript.
 `mediaObjects={false}` leaves MediaObject bodies out of rows, groups and
 expanded members, with no `.sf-media-object` markup.

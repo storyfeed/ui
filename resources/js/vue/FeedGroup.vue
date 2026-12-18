@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, toRef, useId } from 'vue';
+import { computed, nextTick, ref, toRef, useId, watch } from 'vue';
 import EntityAvatar from './EntityAvatar.vue';
 import FeedHeadline from './FeedHeadline.vue';
 import FeedIcon from './FeedIcon.vue';
@@ -58,17 +58,31 @@ const unnamed = computed(() => !props.item.headline_template && !props.item.head
 // The members' container, which both toggles control (ui#27).
 const membersId = `sf-members-${useId()}`;
 
-const expanded = ref(props.item.expanded || (props.collapsed === null ? (!props.interactive || unnamed.value) : !props.collapsed));
+// What the host and the payload ask for. The group opens on it, and follows
+// each later change, so a host can open or close a mounted group.
+const requested = computed(() => props.item.expanded || (props.collapsed === null ? (!props.interactive || unnamed.value) : !props.collapsed));
+
+const expanded = ref(requested.value);
 
 // Every toggle morphs: the strip's tiles fly into the member rows (ui#30).
 const row = ref<HTMLElement | null>(null);
 
-function toggle() {
+function show(open: boolean) {
     morph(row.value, async () => {
-        expanded.value = !expanded.value;
+        expanded.value = open;
         await nextTick();
     });
 }
+
+function toggle() {
+    show(!expanded.value);
+}
+
+// A reader's toggle stands until the host asks again; a request for what
+// already shows does nothing.
+watch(requested, (open) => {
+    if (open !== expanded.value) {show(open);}
+});
 
 const time = useRelativeTime(toRef(() => props.item.published_at));
 
