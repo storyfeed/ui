@@ -17,7 +17,7 @@ const pictureClasses = 'block h-auto object-contain max-w-[min(100%,var(--sf-ima
 </script>
 
 <template>
-    <figure v-if="picture" :class="['sf-image m-0', imageClasses(payload)]">
+    <figure v-if="picture" :class="['sf-image m-0 [--text-sm:0.875em] [--text-xs:0.75em]', imageClasses(payload)]">
         <component v-if="mediaComponent" :is="mediaComponent" :image="picture" :href="null" :link-attributes="{}" :class="[pictureClasses, imageClasses(payload)]" />
         <img v-else class="block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))] rounded-lg" :src="picture.src" :alt="picture.alt" :width="picture.width ?? undefined" :height="picture.height ?? undefined" :loading="loading" />
         <figcaption class="mt-2 text-xs leading-[1.6] text-muted-foreground" v-if="caption">{{ caption }}</figcaption>

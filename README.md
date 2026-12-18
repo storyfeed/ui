@@ -390,6 +390,16 @@ A row has one type scale, every step relative to `--sf-font-size`:
 | body titles: KeyValue, Table and ItemList titles, MediaObject and CallToAction subjects | 0.875em | semibold |
 | footnotes, captions, file kinds and sizes | 0.75em | muted |
 
+Bodies size their text in `em` from the text around them, so these steps hold
+wherever a body is drawn. In a row that is the row's own size, from
+`--sf-font-size`. A body mounted on its own, outside a kit row (`<x-storyfeed::body>`,
+or a Vue or React body component in your own layout), follows its host's
+`font-size`: a slide, a projector view or a zoomed panel that scales its text
+with `font-size` scales the body's text too, with no token map around it. Each
+body's root sets `--text-sm: 0.875em` and `--text-xs: 0.75em` for its own markup,
+so the steps never compound inside it. Padding and icon sizes outside a row stay
+on your app's spacing scale.
+
 Headings inside a body never outgrow it: `h1`–`h6` in rich Prose draw at the
 body size, semibold (`h1`, `h2`) or medium (`h3` and below). KeyValue rows share
 one key column, at most 40% of the card, so values form one left edge; on a

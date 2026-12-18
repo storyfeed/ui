@@ -30,7 +30,7 @@ export interface BodyProps {
 /** Source characters only; a host highlighter can use the language class. */
 export function Code({ payload }: BodyProps) {
     return (
-        <figure className="sf-code-block m-0 min-w-0 max-w-144">
+        <figure className="sf-code-block m-0 min-w-0 max-w-144 [--text-sm:0.875em] [--text-xs:0.75em]">
             {typeof payload.title === 'string' && payload.title !== '' && (
                 <figcaption className="sf-code__title mb-2 text-sm font-semibold text-foreground">{payload.title}</figcaption>
             )}
@@ -44,7 +44,7 @@ export function Code({ payload }: BodyProps) {
 export function Callout({ payload }: BodyProps) {
     const intent = ['info', 'success', 'warning', 'danger'].includes(payload.intent) ? payload.intent : 'note';
     return (
-        <aside data-sf-intent={intent} className="sf-callout min-w-0 max-w-128 rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm leading-[1.6] text-foreground [overflow-wrap:anywhere] data-[sf-intent=info]:border-sky-500/25 data-[sf-intent=info]:bg-sky-500/5 data-[sf-intent=info]:text-sky-800 dark:data-[sf-intent=info]:bg-sky-500/10 dark:data-[sf-intent=info]:text-sky-200 data-[sf-intent=success]:border-emerald-500/25 data-[sf-intent=success]:bg-emerald-500/5 data-[sf-intent=success]:text-emerald-800 dark:data-[sf-intent=success]:bg-emerald-500/10 dark:data-[sf-intent=success]:text-emerald-200 data-[sf-intent=warning]:border-amber-500/25 data-[sf-intent=warning]:bg-amber-500/5 data-[sf-intent=warning]:text-amber-800 dark:data-[sf-intent=warning]:bg-amber-500/10 dark:data-[sf-intent=warning]:text-amber-200 data-[sf-intent=danger]:border-red-500/25 data-[sf-intent=danger]:bg-red-500/5 data-[sf-intent=danger]:text-red-800 dark:data-[sf-intent=danger]:bg-red-500/10 dark:data-[sf-intent=danger]:text-red-200">
+        <aside data-sf-intent={intent} className="sf-callout min-w-0 max-w-128 rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm leading-[1.6] text-foreground [overflow-wrap:anywhere] data-[sf-intent=info]:border-sky-500/25 data-[sf-intent=info]:bg-sky-500/5 data-[sf-intent=info]:text-sky-800 dark:data-[sf-intent=info]:bg-sky-500/10 dark:data-[sf-intent=info]:text-sky-200 data-[sf-intent=success]:border-emerald-500/25 data-[sf-intent=success]:bg-emerald-500/5 data-[sf-intent=success]:text-emerald-800 dark:data-[sf-intent=success]:bg-emerald-500/10 dark:data-[sf-intent=success]:text-emerald-200 data-[sf-intent=warning]:border-amber-500/25 data-[sf-intent=warning]:bg-amber-500/5 data-[sf-intent=warning]:text-amber-800 dark:data-[sf-intent=warning]:bg-amber-500/10 dark:data-[sf-intent=warning]:text-amber-200 data-[sf-intent=danger]:border-red-500/25 data-[sf-intent=danger]:bg-red-500/5 data-[sf-intent=danger]:text-red-800 dark:data-[sf-intent=danger]:bg-red-500/10 dark:data-[sf-intent=danger]:text-red-200 [--text-sm:0.875em] [--text-xs:0.75em]">
             {typeof payload.title === 'string' && payload.title !== '' && (
                 <p className="sf-callout__title m-0 mb-1 font-semibold">{payload.title}</p>
             )}
@@ -70,9 +70,9 @@ export function CallToAction({ payload, entityUrl, entityLink }: BodyProps) {
             </Link>
         );
     if (!cta.subject && !cta.content)
-        return action('sf-cta__action inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring');
+        return action('sf-cta__action inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground no-underline hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [--text-sm:0.875em] [--text-xs:0.75em]');
     return (
-        <div className="sf-cta mt-1.5 flex min-w-0 max-w-128 flex-col items-start gap-1 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3 [overflow-wrap:anywhere]">
+        <div className="sf-cta mt-1.5 flex min-w-0 max-w-128 flex-col items-start gap-1 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3 [overflow-wrap:anywhere] [--text-sm:0.875em] [--text-xs:0.75em]">
             {cta.subject && (
                 <p className="sf-cta__subject m-0 text-sm font-semibold text-foreground">{cta.subject}</p>
             )}
@@ -94,7 +94,7 @@ export function ComponentBody({ payload }: BodyProps) {
 }
 export function Excerpt({ payload }: BodyProps) {
     return payload.text ? (
-        <figure className="sf-excerpt-block m-0 min-w-0 max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none px-4 py-3 dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))]">
+        <figure className="sf-excerpt-block m-0 min-w-0 max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none px-4 py-3 dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] [--text-sm:0.875em] [--text-xs:0.75em]">
             <blockquote className="sf-excerpt m-0 text-sm whitespace-pre-wrap text-muted-foreground italic">
                 {payload.text}
                 {isTruncated(payload) && <span aria-hidden="true">…</span>}
@@ -110,7 +110,7 @@ export function Excerpt({ payload }: BodyProps) {
 /** A body whose type has no renderer: its `$fallback` line, as plain text. */
 export function Fallback({ payload }: BodyProps) {
     return (
-        <p className="sf-body-fallback m-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+        <p className="sf-body-fallback m-0 text-sm text-muted-foreground [overflow-wrap:anywhere] [--text-sm:0.875em] [--text-xs:0.75em]">
             {fallbackOf(payload)}
         </p>
     );
@@ -135,13 +135,13 @@ export function FileAttachment({ payload, appearance }: BodyProps) {
     const description = [kind, human].filter(Boolean).join(' · ');
     if ((payload.name || description) && (appearance ?? defaultAppearance) === 'chip') {
         return (
-            <p className="sf-file mx-0 -mt-0.5 mb-0 inline-flex max-w-full items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground">
+            <p className="sf-file mx-0 -mt-0.5 mb-0 inline-flex max-w-full items-center gap-2 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground [--text-sm:0.875em] [--text-xs:0.75em]">
                 <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8" />
                 </svg>
                 {payload.name ?? ''}
                 {description && (
-                    <span className="sf-file__meta text-xs">
+                    <span className="sf-file__meta">
                         {payload.name ? ' ' : ''}
                         {description}
                     </span>
@@ -151,10 +151,10 @@ export function FileAttachment({ payload, appearance }: BodyProps) {
     }
     return payload.name || description ? (
         // The name at body size; its kind and size one step smaller (ui#23).
-        <p className="sf-file m-0 text-sm text-muted-foreground">
+        <p className="sf-file m-0 text-sm text-muted-foreground [--text-sm:0.875em] [--text-xs:0.75em]">
             {payload.name ?? ''}
             {description && (
-                <span className="sf-file__meta text-xs">
+                <span className="sf-file__meta text-[calc(0.75em/0.875)] leading-(--text-xs--line-height)">
                     {payload.name ? ' ' : ''}
                     {description}
                 </span>
@@ -174,7 +174,7 @@ export function Image({ payload, entityMedia }: BodyProps) {
         entityMedia,
     );
     return picture ? (
-        <figure className={`sf-image m-0 ${imageClasses(payload) ?? ''}`}>
+        <figure className={`sf-image m-0 [--text-sm:0.875em] [--text-xs:0.75em] ${imageClasses(payload) ?? ''}`}>
             {/* A host's media seam draws this picture too; a row's own picture does not navigate. */}
             {Media ? (
                 <Media
@@ -217,7 +217,7 @@ export function ItemList({ payload, entityUrl, entityLink }: BodyProps) {
             : 0;
     const Tag = payload.ordered ? 'ol' : 'ul';
     return (
-        <figure className="sf-list-block m-0 min-w-0 max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-4 py-3">
+        <figure className="sf-list-block m-0 min-w-0 max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-4 py-3 [--text-sm:0.875em] [--text-xs:0.75em]">
             {payload.title && (
                 <figcaption className="sf-list__title mb-1 text-sm font-semibold text-foreground">
                     {payload.title}
@@ -292,7 +292,7 @@ export function Table({ payload, entityUrl, entityLink }: BodyProps) {
         ] as const
     ).filter(([, rows]) => rows.length);
     return (
-        <figure className="sf-table-block m-0 min-w-0 max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-4 py-3">
+        <figure className="sf-table-block m-0 min-w-0 max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-4 py-3 [--text-sm:0.875em] [--text-xs:0.75em]">
             {table.title && (
                 <figcaption className="sf-table__title mb-1 text-sm font-semibold text-foreground">
                     {table.title}
@@ -353,7 +353,7 @@ export function KeyValue({ payload }: BodyProps) {
         const clamp: unknown[] = payload.$meta?.clamp ?? [];
         const strong = payload.$meta?.strong ?? rows[0].key;
         return (
-            <div className="sf-facts sf-facts--inline block w-full max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5] tabular-nums">
+            <div className="sf-facts sf-facts--inline block w-full max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5] tabular-nums [--text-sm:0.875em] [--text-xs:0.75em]">
                 <div className="overflow-hidden"><ul className="m-0 -ml-4 flex list-none flex-wrap items-baseline gap-y-0.5 p-0">
                     {rows.map((row: any, index: number) => (
                         <li key={row.key} data-sf-key={row.key} className={`relative max-w-full pl-4 before:absolute before:left-1.5 before:text-muted-foreground/60 before:content-['·'] ${clamp.includes(row.key) ? 'min-w-0 shrink truncate' : 'flex-none whitespace-nowrap'} ${row.key === strong ? 'font-semibold text-foreground' : index === 0 ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>
@@ -369,7 +369,7 @@ export function KeyValue({ payload }: BodyProps) {
     const Container = disclosure ? 'details' : 'figure';
     const Caption = disclosure ? 'p' : 'figcaption';
     return (
-        <Container className="sf-facts @container/facts m-0 flex max-w-128 flex-col rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5]">
+        <Container className="sf-facts @container/facts m-0 flex max-w-128 flex-col rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5] [--text-sm:0.875em] [--text-xs:0.75em]">
             {disclosure && <summary className="cursor-pointer rounded-sm py-1 font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{disclosure}</summary>}
             {payload.title && (
                 <Caption className="sf-facts__title border-b border-border pt-0.75 pb-1.25 font-semibold text-foreground">
@@ -386,7 +386,7 @@ export function KeyValue({ payload }: BodyProps) {
                             {row.key}
                         </dt>
                         <dd
-                            className={`sf-facts__value m-0 min-w-0 text-left text-foreground tabular-nums [overflow-wrap:anywhere]${row.verbatim ? ` sf-facts__value--verbatim font-mono text-sm${disclosure ? '' : ' truncate'}` : ''}`}
+                            className={`sf-facts__value m-0 min-w-0 text-left text-foreground tabular-nums [overflow-wrap:anywhere]${row.verbatim ? ` sf-facts__value--verbatim leading-(--text-sm--line-height) font-mono${disclosure ? '' : ' truncate'}` : ''}`}
                             title={
                                 row.verbatim && typeof row.value === 'string'
                                     ? row.value
@@ -451,7 +451,7 @@ export function MediaObject({
     }[shape.shape];
     if (!subject?.label && !payload.content && !picture && !files.length) {
         return footnote ? (
-            <p className="sf-media-object__footnote mt-0.5 mb-0 text-xs leading-[1.6] text-muted-foreground">
+            <p className="sf-media-object__footnote mt-0.5 mb-0 text-xs leading-[1.6] text-muted-foreground [--text-sm:0.875em] [--text-xs:0.75em]">
                 {footnote.href ? (
                     <Link
                         {...footnote.props}
@@ -466,7 +466,7 @@ export function MediaObject({
         ) : null;
     }
     return (
-        <div className={figure ? 'sf-media-object mt-0 flex min-w-0 max-w-md flex-wrap items-start gap-3' : 'sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3'}>
+        <div className={figure ? 'sf-media-object mt-0 flex min-w-0 max-w-md flex-wrap items-start gap-3 [--text-sm:0.875em] [--text-xs:0.75em]' : 'sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3 [--text-sm:0.875em] [--text-xs:0.75em]'}>
             {picture && placement === 'beside' && (
                 <div
                     className={frame.wrapper}
@@ -505,7 +505,7 @@ export function MediaObject({
                         {files.map((file: any, i: number) => (
                             <li
                                 key={i}
-                                className="sf-file m-0 text-sm text-muted-foreground"
+                                className="sf-file m-0 text-muted-foreground"
                             >
                                 <Link href={file.href} className="relative inline-block py-[max(0px,calc(12px-0.5lh))] -my-[max(0px,calc(12px-0.5lh))]">
                                     {file.name ?? file.href}
@@ -534,7 +534,7 @@ export function Prose({ payload }: BodyProps) {
     if (!payload.content) return null;
     return (
         <figure
-            className={`sf-prose-block m-0 min-w-0 max-w-144 ${payload.verbatim ? 'sf-prose-block--verbatim' : 'rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-4 py-3'}`}
+            className={`sf-prose-block m-0 min-w-0 max-w-144 [--text-sm:0.875em] [--text-xs:0.75em] ${payload.verbatim ? 'sf-prose-block--verbatim' : 'rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-4 py-3'}`}
         >
             {payload.title && (
                 <figcaption className="sf-prose__title mb-2 text-sm font-semibold text-foreground">

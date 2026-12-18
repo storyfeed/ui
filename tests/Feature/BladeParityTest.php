@@ -200,7 +200,7 @@ it('draws a figure MediaObject and a file chip only when asked', function () {
     $body = ['$body' => 'Storyfeed/Body/MediaObject', 'image' => 'preview', 'subject' => 'Night market', 'content' => 'Lanterns', 'footnote' => 'Photo by Ada', 'files' => [['href' => '/f.tif', 'name' => 'f.tif']]];
     $entity = Entity::of(['media' => ['preview' => ['src' => '/figure.jpg', 'width' => 1200, 'height' => 900]]]);
     $card = Blade::render('<x-storyfeed::body.media-object :body="$body" :entity="$entity" />', compact('body', 'entity'));
-    expect($card)->toMatch('/class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3"/')->toContain('line-clamp-3');
+    expect($card)->toMatch('/class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3 \[--text-sm:0\.875em\] \[--text-xs:0\.75em\]"/')->toContain('line-clamp-3');
     $figure = Blade::render('<x-storyfeed::body.media-object :body="$body" :entity="$entity" image-placement="figure" />', compact('body', 'entity'));
     preg_match('/class="(sf-media-object [^"]*)"/', $figure, $root);
     expect($root[1])->toContain('max-w-md')->not->toMatch('/(^| )(rounded|border|bg-|p-3)/')
@@ -210,7 +210,7 @@ it('draws a figure MediaObject and a file chip only when asked', function () {
 
     $file = ['name' => 'layout.pdf', 'mediaType' => 'application/pdf'];
     expect(trim(Blade::render('<x-storyfeed::body.file-attachment :body="$file" />', compact('file'))))
-        ->toStartWith('<p class="sf-file m-0 text-sm text-muted-foreground">layout.pdf')->not->toContain('<svg')
+        ->toStartWith('<p class="sf-file m-0 text-sm text-muted-foreground [--text-sm:0.875em] [--text-xs:0.75em]">layout.pdf')->not->toContain('<svg')
         ->and(trim(Blade::render('<x-storyfeed::body.file-attachment :body="$file" appearance="chip" />', compact('file'))))
         ->toMatch('/^<p class="sf-file mx-0 -mt-0\.5 mb-0 inline-flex[^"]*border border-border bg-muted\/40[^"]*"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>layout\.pdf/');
 });

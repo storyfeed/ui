@@ -11,9 +11,13 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ### Added
 
+- `--sf-image-max-h` caps every picture's height from the feed or any element around it, in Blade, Vue and React: a slide or a fixed panel sets it to the room it has. It lowers each size's height limit (thumbnail to full, from the feed or the body) and never raises it, applies to unsized pictures, and reaches Image bodies and `FeedMedia`. Pictures keep their ratio and are never cropped. A host's own `--sf-image-height` still reaches only unsized pictures, since each size sets it for its picture; the README now says so. Unset, nothing changes.
+- Image bodies can load eagerly, in Blade, Vue and React: `FEED_IMAGE_LOADING` (`'lazy'` or `'eager'`; Vue provide key, React `FeedProvider` option) and Blade's `image-loading` on `<x-storyfeed::feed>` and `<x-storyfeed::body>`. A browser never loads a lazy picture hidden inside a clipping parent, so in a host that clips its feed (a presentation slide, a carousel) a photo lower down stayed blank when the host revealed it. The default stays `'lazy'`, and it reaches expanded group members too.
+
 ### Changed
 
 - `php artisan storyfeed:ui vue --diff` and `storyfeed:ui react --diff` exit with status 1 when the copy has drifted from the kit: a file that differs (kept, with its diff printed) or one that was missing (written). A host's CI can run it to catch a stale copy. A current copy, a run with `--force` and a run without `--diff` still exit 0. Blade has no copied files, so it has no `--diff`.
+- Body text follows the host's `font-size`, in Blade, Vue and React. FileAttachment, Excerpt, KeyValue, ItemList, Prose, Table, Code, Callout, CallToAction, MediaObject, Image captions and the fallback line drew `text-sm` and `text-xs` from Tailwind's `rem` scale whenever they were mounted outside a kit row, so a host that scales its text with `font-size` (a slide, a projector view, a phone zoom) could not scale them, and a file attachment on a stage came out unreadably small. Each body's root now sets `--text-sm: 0.875em` and `--text-xs: 0.75em`, so its text steps down from the text around it, and nested text (a file's kind and size, MediaObject file links, verbatim KeyValue values) no longer restates its size. Hosts can drop a `[--text-sm:0.875em] [--text-xs:0.75em] [--text-base:1em]` map around their bodies. Inside a feed nothing moves: every body's font size, line height and height are unchanged in all three kits.
 
 ### Fixed
 
@@ -21,7 +25,7 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ### Copied files changed
 
-- Vue: `FeedGroup.vue`, `FeedMedia.vue`, `body/Image.vue`, `shared/body.ts`, `keys.ts`
+- Vue: `FeedGroup.vue`, `FeedMedia.vue`, `body/CallToAction.vue`, `body/Callout.vue`, `body/Code.vue`, `body/Excerpt.vue`, `body/Fallback.vue`, `body/FileAttachment.vue`, `body/Image.vue`, `body/ItemList.vue`, `body/KeyValue.vue`, `body/MediaObject.vue`, `body/Prose.vue`, `body/Table.vue`, `keys.ts`, `shared/body.ts`
 - React: `FeedGroup.tsx`, `FeedMedia.tsx`, `body/index.tsx`, `shared/body.ts`, `context.tsx`
 
 ## v0.20.4 - 2026-12-15
