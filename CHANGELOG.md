@@ -22,6 +22,7 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 ### Fixed
 
 - A mounted group follows later changes to its `collapsed` prop (and the payload's `expanded`), in Vue and React. It read them once, when it mounted, so a host could not open a group afterwards, from a presentation's build step or for a Live feed's newest burst, without remounting the row and losing the morph. The change now runs the same morph as a click. A reader's toggle in between stands until the host changes `collapsed` again, and asking for the state that already shows does nothing. Blade draws `collapsed` on the server, so it is unchanged.
+- An Image body whose height limit binds draws a box of the picture's own shape, in Blade, Vue and React. The picture kept the width its `width` attribute gave it while its height was capped, so `object-contain` drew bands either side: a 604×447 photo capped at 246px drew a 640×246 box instead of 332×246. Its width now follows its height (`w-auto`), as `FeedMedia` already did, so an Image body also never draws a picture larger than its natural size.
 
 ### Copied files changed
 
