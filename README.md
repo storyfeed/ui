@@ -913,6 +913,16 @@ scan; the copied shared map is inside the existing kit scan. Defaults are
 For example, use `[--sf-image-size-card:20rem] [--sf-image-size-card-height:15rem]`
 on the feed’s wrapper.
 
+To cap every picture's height whatever its size, such as a slide or a fixed
+panel that has only so much room, set `--sf-image-max-h` on the feed or any
+element around it: `class="[--sf-image-max-h:40vh]"`. It lowers each size's
+height limit and never raises it, applies to unsized pictures too, and reaches
+Image bodies and `FeedMedia` in all three kits. Pictures keep their ratio and
+are never cropped. Give it a length; unset, nothing is capped.
+`--sf-image-height` is the value each size sets for its own picture, so a host
+that sets it directly reaches only pictures with no size from the feed or the
+body; use `--sf-image-max-h` instead.
+
 
 An app can also retune the tokens in its own Tailwind theme:
 

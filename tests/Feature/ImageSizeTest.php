@@ -11,7 +11,7 @@ function render_image_size(string $template, array $data): string
 }
 
 it('renders every image size and the feed default without changing the absent body choice', function () {
-    $lengths = ['thumbnail' => ['6rem', '6rem'], 'inline' => ['16rem', '12rem'], 'card' => ['24rem', '18rem'], 'feature' => ['36rem', '27rem'], 'full' => ['100%', 'none']];
+    $lengths = ['thumbnail' => ['6rem', '6rem'], 'inline' => ['16rem', '12rem'], 'card' => ['24rem', '18rem'], 'feature' => ['36rem', '27rem'], 'full' => ['100%', 'var(--sf-image-max-h,none)']];
     foreach (Bodies::IMAGE_SIZES as $size) {
         [$width, $height] = $lengths[$size];
         $body = ['$body' => 'Storyfeed/Body/Image', '$v' => 3, 'src' => '/fair.jpg', '$meta' => ['size' => $size]];
@@ -55,7 +55,7 @@ it('lets a custom Image renderer reuse media sizing and keep its link', function
         $body = ['$body' => 'Storyfeed/Body/Image', '$v' => 3, 'src' => '/fair.jpg', 'width' => 800, 'height' => 1200, '$meta' => ['size' => $size]];
         $items = [FeedItem::of(['kind' => 'activity', 'headline' => 'Maple Fair', 'object' => ['type' => 'project', 'id' => '1', 'body' => [$body]]])];
         $html = render_image_size('<x-storyfeed::feed :items="$items" image-size="card" :renderers="[\'form\' => $renderer]" />', compact('items', 'renderer'));
-        expect($html)->toContain('<a href="/project"', '--sf-image-size-card,24rem)', 'max-h-[var(--sf-image-height,none)]')
+        expect($html)->toContain('<a href="/project"', '--sf-image-size-card,24rem)', 'max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))]')
             ->not->toContain('aspect-ratio', 'payload=');
         if ($size !== null && $size !== 'unknown') {
             expect($html)->toContain('--sf-image-size-'.$size.',');

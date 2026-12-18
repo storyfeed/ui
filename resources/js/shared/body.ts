@@ -166,7 +166,7 @@ const IMAGE_SIZE_CLASSES = {
     inline: '[--sf-image-width:var(--sf-image-size-inline,16rem)] [--sf-image-height:var(--sf-image-size-inline-height,12rem)]',
     card: '[--sf-image-width:var(--sf-image-size-card,24rem)] [--sf-image-height:var(--sf-image-size-card-height,18rem)]',
     feature: '[--sf-image-width:var(--sf-image-size-feature,36rem)] [--sf-image-height:var(--sf-image-size-feature-height,27rem)]',
-    full: '[--sf-image-width:var(--sf-image-size-full,100%)] [--sf-image-height:var(--sf-image-size-full-height,none)]',
+    full: '[--sf-image-width:var(--sf-image-size-full,100%)] [--sf-image-height:var(--sf-image-size-full-height,var(--sf-image-max-h,none))]',
 } as const;
 export type ImageSize = keyof typeof IMAGE_SIZE_CLASSES;
 export const IMAGE_SIZES: readonly ImageSize[] = Object.keys(IMAGE_SIZE_CLASSES) as ImageSize[];

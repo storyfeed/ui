@@ -1263,7 +1263,7 @@ test('the page viewer reads as You, at any position and in lists (ui#75)', async
 });
 
 test('Image sizes override the inherited feed choice, including explicit full', async () => {
-    const lengths = { thumbnail: ['6rem', '6rem'], inline: ['16rem', '12rem'], card: ['24rem', '18rem'], feature: ['36rem', '27rem'], full: ['100%', 'none'] };
+    const lengths = { thumbnail: ['6rem', '6rem'], inline: ['16rem', '12rem'], card: ['24rem', '18rem'], feature: ['36rem', '27rem'], full: ['100%', 'var(--sf-image-max-h,none)'] };
     for (const size of ['thumbnail', 'inline', 'card', 'feature', 'full']) {
         const [width, height] = lengths[size];
         const payload = { $body: 'Storyfeed/Body/Image', $v: 3, src: '/fair.jpg', $meta: { size } };
@@ -1301,7 +1301,7 @@ test('custom Image renderers reuse FeedMedia sizing and retain their links (ui#8
         assert.match(html, /<a[^>]*href="\/project"[^>]*class="sf-media/);
         assert.ok(html.includes('--sf-image-size-card,24rem)'));
         if (size && size !== 'unknown') assert.ok(html.includes(`--sf-image-size-${size},`), size);
-        assert.ok(html.includes('max-h-[var(--sf-image-height,none)]'));
+        assert.ok(html.includes('max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))]'));
         assert.doesNotMatch(html, /aspect-ratio|bg-muted|payload=/);
     }
 });
@@ -1435,12 +1435,12 @@ test('an Image body draws its picture through a host media seam with its sizing 
     assert.equal(received.href, null);
     assert.deepEqual(received.linkAttributes, {});
     assert.match(received.class, /--sf-image-width:var\(--sf-image-size-thumbnail/);
-    assert.match(received.class, /max-h-\[var\(--sf-image-height,none\)\]/);
+    assert.match(received.class, /max-h-\[min\(var\(--sf-image-height,var\(--sf-image-max-h,none\)\),var\(--sf-image-max-h,var\(--sf-image-height,none\)\)\)\]/);
 });
 
 test('an Image body without a media seam keeps its own picture markup', async () => {
     const html = await renderRaw('/resources/js/vue/body/Image.vue', { payload: { $v: 3, src: '/dal.jpg', alt: 'Dal', width: 800, height: 600, caption: 'Fresh dal', $meta: { size: 'thumbnail' } } });
-    assert.equal(html, '<figure class="sf-image m-0 [--sf-image-width:var(--sf-image-size-thumbnail,6rem)] [--sf-image-height:var(--sf-image-size-thumbnail-height,6rem)]"><img class="block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[var(--sf-image-height,none)] rounded-lg" src="/dal.jpg" alt="Dal" width="800" height="600" loading="lazy"><figcaption class="mt-2 text-xs leading-[1.6] text-muted-foreground">Fresh dal</figcaption></figure>');
+    assert.equal(html, '<figure class="sf-image m-0 [--sf-image-width:var(--sf-image-size-thumbnail,6rem)] [--sf-image-height:var(--sf-image-size-thumbnail-height,6rem)]"><img class="block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))] rounded-lg" src="/dal.jpg" alt="Dal" width="800" height="600" loading="lazy"><figcaption class="mt-2 text-xs leading-[1.6] text-muted-foreground">Fresh dal</figcaption></figure>');
 });
 
 const posted = {
