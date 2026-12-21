@@ -1,4 +1,4 @@
-@props(['imageSize' => null, 'page' => null, 'items' => null, 'nextCursor' => null, 'cursorName' => 'cursor', 'grouped' => true, 'rail' => null, 'childRail' => null, 'dividers' => [], 'dividerStyle' => 'branch', 'interactive' => true, 'collapsed' => null, 'mediaObjects' => true, 'timezone' => null, 'year' => 'auto', 'renderers' => [], 'viewer' => null])
+@props(['imageSize' => null, 'imageLoading' => 'lazy', 'page' => null, 'items' => null, 'nextCursor' => null, 'cursorName' => 'cursor', 'grouped' => true, 'rail' => null, 'childRail' => null, 'dividers' => [], 'dividerStyle' => 'branch', 'interactive' => true, 'collapsed' => null, 'mediaObjects' => true, 'timezone' => null, 'year' => 'auto', 'renderers' => [], 'viewer' => null])
 @php
     // Any page core reads: a FeedPage (core <=0.18), a collection or paginator (storyfeed/storyfeed#95), or its JSON.
     $read = \Storyfeed\Ui\Support\Page::read($page);

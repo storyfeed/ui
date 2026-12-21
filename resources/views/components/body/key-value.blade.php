@@ -14,7 +14,7 @@
 @if ($rows->isNotEmpty() && ($meta['layout'] ?? null) === 'inline')
     {{-- $meta.layout 'inline' draws the values as one chip, labels sr-only; $meta.strong names the key to emphasise (default: the first). --}}
     @php($strong = $meta['strong'] ?? $rows->first()['key'])
-    <div {{ $attributes->class('sf-facts sf-facts--inline block w-full max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5] tabular-nums') }}>
+    <div {{ $attributes->class('sf-facts sf-facts--inline block w-full max-w-144 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5] tabular-nums [--text-sm:0.875em] [--text-xs:0.75em]') }}>
         <div class="overflow-hidden"><ul class="m-0 -ml-4 flex list-none flex-wrap items-baseline gap-y-0.5 p-0">
 @foreach ($rows->values() as $index => $row)
             @php($value = $row['value'] ?? null)
@@ -24,7 +24,7 @@
         </ul></div>
     </div>
 @elseif ($rows->isNotEmpty())
-    <{{ $disclosure !== null ? 'details' : 'figure' }} {{ $attributes->class('sf-facts @container/facts m-0 flex max-w-128 flex-col rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5]') }}>
+    <{{ $disclosure !== null ? 'details' : 'figure' }} {{ $attributes->class('sf-facts @container/facts m-0 flex max-w-128 flex-col rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] px-3 py-1.5 text-sm leading-[1.5] [--text-sm:0.875em] [--text-xs:0.75em]') }}>
 @if ($disclosure !== null)
         <summary class="cursor-pointer rounded-sm py-1 font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{{ $disclosure }}</summary>
 @endif
@@ -42,7 +42,7 @@
                         @php($text = is_bool($value) ? ($value ? __('Yes') : __('No')) : $value)
 @if ($row['verbatim'] ?? false)
                             {{-- Compared, not read: one line, with the whole value on hover. --}}
-                            <dd class="sf-facts__value m-0 min-w-0 text-left tabular-nums [overflow-wrap:anywhere] text-foreground {{ $disclosure === null ? 'truncate' : '' }} font-mono text-sm" title="{{ $text }}">{{ $text }}</dd>
+                            <dd class="sf-facts__value m-0 min-w-0 text-left tabular-nums [overflow-wrap:anywhere] text-foreground {{ $disclosure === null ? 'truncate' : '' }} leading-(--text-sm--line-height) font-mono" title="{{ $text }}">{{ $text }}</dd>
 @else
                             <dd class="sf-facts__value m-0 min-w-0 text-left tabular-nums [overflow-wrap:anywhere] text-foreground"><span class="block max-w-full">{{ $text }}</span></dd>
 @endif

@@ -960,9 +960,9 @@ test('hosts can opt in to figure MediaObjects and file chips; the default keeps 
         return renderToString(app);
     };
     const card = await draw();
-    assert.match(card, /class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3"/);
+    assert.match(card, /class="sf-media-object mt-1\.5[^"]*rounded-lg[^"]* p-3 \[--text-sm:0\.875em\] \[--text-xs:0\.75em\]"/);
     assert.match(card, /line-clamp-3/);
-    assert.match(card, /<p class="sf-file m-0 text-sm text-muted-foreground"[^>]*>layout\.pdf/);
+    assert.match(card, /<p class="sf-file m-0 text-sm text-muted-foreground \[--text-sm:0\.875em\] \[--text-xs:0\.75em\]"[^>]*>layout\.pdf/);
     assert.doesNotMatch(card, /<svg|max-h-72/);
     const figure = await draw({ FEED_MEDIA_OBJECT_PLACEMENT: 'figure', FEED_FILE_APPEARANCE: 'chip' });
     const root = figure.match(/class="(sf-media-object [^"]*)"/)[1];
@@ -1063,7 +1063,7 @@ test('MediaObject footnotes stand alone, resolve links and keep strings unlinked
         ['See full discussion', '/current', null],
     ]) {
         const html = await renderRaw(path, { payload: { footnote }, entityUrl });
-        assert.match(html, /<p class="sf-media-object__footnote mt-0.5 mb-0 text-xs leading-\[1.6\] text-muted-foreground">/);
+        assert.match(html, /<p class="sf-media-object__footnote mt-0.5 mb-0 text-xs leading-\[1.6\] text-muted-foreground \[--text-sm:0\.875em\] \[--text-xs:0\.75em\]">/);
         assert.match(html, /See full discussion/);
         assert.doesNotMatch(html, /<div|border-border|bg-muted|p-3/);
         if (href) assert.ok(html.includes(`href="${href}"`));
@@ -1071,7 +1071,7 @@ test('MediaObject footnotes stand alone, resolve links and keep strings unlinked
     }
     assert.equal((await renderRaw(path, { payload: {} })).replace(/<!--.*?-->/g, ''), '');
     const html = await renderRaw(path, { payload: { content: 'Discussion summary', footnote: { label: 'Read more', href: '/discussion' } } });
-    assert.ok(html.includes('<div class="sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3">'));
+    assert.ok(html.includes('<div class="sf-media-object mt-1.5 flex min-w-0 max-w-128 flex-wrap items-start gap-3 rounded-lg border border-[var(--sf-well-border,color-mix(in_oklab,var(--color-foreground)_8%,transparent))] bg-[var(--sf-well,color-mix(in_oklab,var(--color-card)_55%,transparent))] shadow-sm dark:shadow-none dark:bg-[var(--sf-well,color-mix(in_oklab,var(--color-foreground)_3%,transparent))] p-3 [--text-sm:0.875em] [--text-xs:0.75em]">'));
     assert.match(html, /sf-media-object__content[^>]*>Discussion summary/);
     assert.match(html, /sf-media-object__footnote[^>]*><a href="\/discussion"[^>]*>Read more<\/a><\/p>/);
 });
@@ -1263,7 +1263,7 @@ test('the page viewer reads as You, at any position and in lists (ui#75)', async
 });
 
 test('Image sizes override the inherited feed choice, including explicit full', async () => {
-    const lengths = { thumbnail: ['6rem', '6rem'], inline: ['16rem', '12rem'], card: ['24rem', '18rem'], feature: ['36rem', '27rem'], full: ['100%', 'none'] };
+    const lengths = { thumbnail: ['6rem', '6rem'], inline: ['16rem', '12rem'], card: ['24rem', '18rem'], feature: ['36rem', '27rem'], full: ['100%', 'var(--sf-image-max-h,none)'] };
     for (const size of ['thumbnail', 'inline', 'card', 'feature', 'full']) {
         const [width, height] = lengths[size];
         const payload = { $body: 'Storyfeed/Body/Image', $v: 3, src: '/fair.jpg', $meta: { size } };
@@ -1301,7 +1301,7 @@ test('custom Image renderers reuse FeedMedia sizing and retain their links (ui#8
         assert.match(html, /<a[^>]*href="\/project"[^>]*class="sf-media/);
         assert.ok(html.includes('--sf-image-size-card,24rem)'));
         if (size && size !== 'unknown') assert.ok(html.includes(`--sf-image-size-${size},`), size);
-        assert.ok(html.includes('max-h-[var(--sf-image-height,none)]'));
+        assert.ok(html.includes('max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))]'));
         assert.doesNotMatch(html, /aspect-ratio|bg-muted|payload=/);
     }
 });
@@ -1435,12 +1435,31 @@ test('an Image body draws its picture through a host media seam with its sizing 
     assert.equal(received.href, null);
     assert.deepEqual(received.linkAttributes, {});
     assert.match(received.class, /--sf-image-width:var\(--sf-image-size-thumbnail/);
-    assert.match(received.class, /max-h-\[var\(--sf-image-height,none\)\]/);
+    assert.match(received.class, /max-h-\[min\(var\(--sf-image-height,var\(--sf-image-max-h,none\)\),var\(--sf-image-max-h,var\(--sf-image-height,none\)\)\)\]/);
 });
 
 test('an Image body without a media seam keeps its own picture markup', async () => {
     const html = await renderRaw('/resources/js/vue/body/Image.vue', { payload: { $v: 3, src: '/dal.jpg', alt: 'Dal', width: 800, height: 600, caption: 'Fresh dal', $meta: { size: 'thumbnail' } } });
-    assert.equal(html, '<figure class="sf-image m-0 [--sf-image-width:var(--sf-image-size-thumbnail,6rem)] [--sf-image-height:var(--sf-image-size-thumbnail-height,6rem)]"><img class="block h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[var(--sf-image-height,none)] rounded-lg" src="/dal.jpg" alt="Dal" width="800" height="600" loading="lazy"><figcaption class="mt-2 text-xs leading-[1.6] text-muted-foreground">Fresh dal</figcaption></figure>');
+    assert.equal(html, '<figure class="sf-image m-0 [--text-sm:0.875em] [--text-xs:0.75em] [--sf-image-width:var(--sf-image-size-thumbnail,6rem)] [--sf-image-height:var(--sf-image-size-thumbnail-height,6rem)]"><img class="block w-auto h-auto object-contain max-w-[min(100%,var(--sf-image-width,100%))] max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))] rounded-lg" src="/dal.jpg" alt="Dal" width="800" height="600" loading="lazy"><figcaption class="mt-2 text-xs leading-[1.6] text-muted-foreground">Fresh dal</figcaption></figure>');
+});
+
+// A host that clips its feed (a slide, a carousel) loads pictures eagerly: a lazy one out of view never loads.
+test('FEED_IMAGE_LOADING makes Image bodies eager in rows and group members; lazy by default', async () => {
+    const { FEED_IMAGE_LOADING } = await server.ssrLoadModule('/resources/js/vue/keys.ts');
+    const { default: Feed } = await server.ssrLoadModule('/resources/js/vue/FeedStream.vue');
+    const object = { ...entity, type: 'project', id: '7', label: 'Maple Fair', media: null, body: [{ $body: 'Storyfeed/Body/Image', $v: 3, src: '/fair.jpg', alt: 'Fair' }] };
+    const row = { ...activity, id: 'load-row', object };
+    const items = [row, { kind: 'group', id: 'load-group', verb: null, published_at: null, headline_template: null, headline: 'Updates', count: 1, expanded: true, sample: {}, distinct: {}, children: [{ ...row, id: 'load-member' }] }];
+    const draw = async (loading) => {
+        const app = createSSRApp({ render: () => h(Feed, { items, grouped: false }) });
+        if (loading) app.provide(FEED_IMAGE_LOADING, loading);
+        return renderToString(app);
+    };
+    const lazy = await draw(null);
+    assert.equal(lazy.match(/<img[^>]*src="\/fair\.jpg"[^>]*loading="lazy"/g)?.length, 2, 'a row and a group member load lazily by default');
+    const eager = await draw('eager');
+    assert.equal(eager.match(/<img[^>]*src="\/fair\.jpg"[^>]*loading="eager"/g)?.length, 2, 'both load eagerly when the host asks');
+    assert.doesNotMatch(eager, /loading="lazy"/);
 });
 
 const posted = {

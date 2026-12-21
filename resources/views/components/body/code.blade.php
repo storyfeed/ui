@@ -3,7 +3,7 @@
     $title = is_string($body['title'] ?? null) ? $body['title'] : '';
     $language = is_string($body['language'] ?? null) ? $body['language'] : '';
 @endphp
-<figure {{ $attributes->class('sf-code-block m-0 min-w-0 max-w-144') }}>
+<figure {{ $attributes->class('sf-code-block m-0 min-w-0 max-w-144 [--text-sm:0.875em] [--text-xs:0.75em]') }}>
 @if ($title !== '')
     <figcaption class="sf-code__title mb-2 text-sm font-semibold text-foreground">{{ $title }}</figcaption>
 @endif

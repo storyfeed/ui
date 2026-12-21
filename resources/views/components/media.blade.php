@@ -7,7 +7,7 @@
 @php
     $linkAttributes = $href ? \Storyfeed\Ui\Support\LinkAttributes::filter($linkAttributes) : [];
     // Feed limits inherit through CSS; a custom Image renderer passes its body to override them.
-    $attributes = $attributes->class(['sf-media mt-2 block w-fit max-w-[min(100%,var(--sf-image-width,22rem))] overflow-hidden rounded-lg [&>img]:block [&>img]:w-auto [&>img]:h-auto [&>img]:object-contain [&>img]:max-w-full [&>img]:max-h-[var(--sf-image-height,none)]', \Storyfeed\Ui\Support\Bodies::imageClasses($payload)]);
+    $attributes = $attributes->class(['sf-media mt-2 block w-fit max-w-[min(100%,var(--sf-image-width,22rem))] overflow-hidden rounded-lg [&>img]:block [&>img]:w-auto [&>img]:h-auto [&>img]:object-contain [&>img]:max-w-full [&>img]:max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))]', \Storyfeed\Ui\Support\Bodies::imageClasses($payload)]);
 @endphp
 @if (! empty($image['src']))
     @if ($renderer)

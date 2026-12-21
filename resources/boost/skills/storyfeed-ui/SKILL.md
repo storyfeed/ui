@@ -12,7 +12,7 @@ description: Render Storyfeed activity feeds with storyfeed/ui's Blade, Vue or R
 - Tailwind CSS v4 is mandatory. The kits ship literal Tailwind utilities and no stylesheet: there is nothing to import. The app's Tailwind build must scan the kit with an `@source` line.
 - Colours come from the Laravel starter-kit tokens (`background`, `foreground`, `card`, `muted`, `muted-foreground`, `primary`, `primary-foreground`, `border`, `ring`). Retune them, and the kit's `--sf-*` variables, in the app's `@theme` or on an element around the feed.
 - Never copy kit markup into app views, never add a CSS file for the feed, and never assert the kit's class names (`sf-*` or utilities) in the app's tests. Assert the app's own output instead, such as the headline text or a link's `href`.
-- A copied kit belongs to the app. Re-run the copy command with `--diff` to review an update, and `--force` to replace files the app edited.
+- A copied kit belongs to the app. Re-run the copy command with `--diff` to review an update (it exits 1 when the copy differs from the kit, so CI can catch a stale copy), and `--force` to replace files the app edited.
 
 ## Install a kit
 
@@ -152,7 +152,7 @@ Retune a size's limits with `--sf-image-size-<name>` and `--sf-image-size-<name>
 | `grouped` | `grouped` | `false` hides day headings |
 | `dividers` | `dividers` | labels drawn before item ids |
 | `divider-style` | `dividerStyle` | `branch` (default) or `dot` |
-| `interactive`, `collapsed` | `interactive`, `collapsed` | group disclosure and its initial state |
+| `interactive`, `collapsed` | `interactive`, `collapsed` | group disclosure and its state; Vue and React groups follow later changes with the toggle's morph |
 
 **Custom rows.** Vue's `#marker` slot (`{ node, isLast }`) and React's `marker` replace the disc and badge; Vue's `#headline` slot (`{ node }`) and React's `headline` replace the headline, and an empty one draws no head row. Blade takes `marker` and `headline` keys in `renderers`.
 
@@ -162,7 +162,7 @@ When loading more, append with `appendPage(previous, next)` from `shared/page` (
 
 **Dense rows.** A group's expanded members draw as dense rows: the same row without the rail's secondary badge. `child-rail` (React `childRail`) sets their posture independently, for example `rail="actor" child-rail="activity-only"`.
 
-**Size.** Set `--sf-font-size` on the feed or an element around it to scale the whole feed, for example `class="[--sf-font-size:0.875rem]"` for a compact one. `--sf-well` and `--sf-well-border` set the fill and edge of card-shaped bodies. `--sf-body-pt`, `--sf-body-leading`, `--sf-body-color`, `--sf-row-gap`, `--sf-rail-line-offset` and `--sf-rail-line-width` tune a row's body and rail without touching `.sf-*` classes; unset, each keeps the kit's default.
+**Size.** Set `--sf-font-size` on the feed or an element around it to scale the whole feed, for example `class="[--sf-font-size:0.875rem]"` for a compact one. Bodies size their text in em from the text around them, so a body mounted on its own, outside a kit row, follows the host's `font-size` (a slide, a zoomed panel) with no token map. `--sf-image-max-h` caps every picture's height whatever its size, for a slide or a fixed panel. `--sf-well` and `--sf-well-border` set the fill and edge of card-shaped bodies. `--sf-body-pt`, `--sf-body-leading`, `--sf-body-color`, `--sf-row-gap`, `--sf-rail-line-offset` and `--sf-rail-line-width` tune a row's body and rail without touching `.sf-*` classes; unset, each keeps the kit's default.
 
 **Leaving MediaObject bodies out.** `:media-objects="false"` (React `mediaObjects={false}`) on the feed drops every MediaObject body from rows, groups and expanded members; no `.sf-media-object` markup is drawn.
 
@@ -189,6 +189,7 @@ Vue provides these keys from `@/components/storyfeed/keys` (`app.provide()` or `
 | `FEED_FILE_LABELLER` | `({ name, mediaType }) => label or null` |
 | `FEED_MEDIA_OBJECT_PLACEMENT` | `'beside'` (default), `'below'` or `'figure'` (no card; full-width picture under the subject, unclamped text); Blade's MediaObject takes `image-placement` |
 | `FEED_FILE_APPEARANCE` | `'text'` (default) or `'chip'` (bordered chip with a file icon); Blade's FileAttachment takes `appearance` |
+| `FEED_IMAGE_LOADING` | `'lazy'` (default) or `'eager'` for Image bodies, for a host that clips its feed (a slide, a carousel); Blade's feed and body take `image-loading` |
 | `FEED_HEADLINE_TEXT` (React: `headlineText`) | `(text) => VNodeChild` (React: `ReactNode`) drawing headline text; see below |
 
 ```ts

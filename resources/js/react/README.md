@@ -14,7 +14,8 @@ it. The command copies the framework-free core into `shared/` within that
 destination and rewrites the kit's relative imports, so the copy is self-contained.
 Commit the copied files. Rerunning adds missing files, skips identical files, and
 keeps and reports differing files, including shared translations. Use `--diff`
-to review changes and `--force` to replace your edits.
+to review changes (it exits 1 when the copy has drifted, for CI) and `--force`
+to replace your edits.
 
 Register the Typography plugin and, if needed, the kit in `resources/css/app.css`:
 
@@ -85,11 +86,14 @@ All provider names retain the Vue seams' meaning:
 - `FEED_FILE_LABELLER`: receives `{ name, mediaType }` and returns a label or null.
   Null uses the shared MIME map, then the MIME string. Names always remain visible;
   size uses decimal units. No extension guessing.
-- `FEED_MEDIA_OBJECT_PLACEMENT`: `'beside'` (a compact picture beside the text) or
-  `'below'` (picture after prose). Beside, a picture keeps its shape: an `icon` is a 4rem square; a picture with a declared `width` and `height` is 4rem tall at its own ratio, clamped between 1:1 and 2:1 (cropped only beyond that); one without shows whole at 6rem wide, up to 8rem tall. On a narrow card the picture stacks above the text.
+- `FEED_MEDIA_OBJECT_PLACEMENT`: `'beside'` (a compact picture beside the text),
+  `'below'` (picture after prose) or `'figure'` (see below). Beside, a picture keeps its shape: an `icon` is a 4rem square; a picture with a declared `width` and `height` is 4rem tall at its own ratio, clamped between 1:1 and 2:1 (cropped only beyond that); one without shows whole at 6rem wide, up to 8rem tall. On a narrow card the picture stacks above the text.
   `'figure'` drops the card: subject, the picture at full width (up to 18rem
   tall), the whole text, the footnote, then the files.
   The `MediaObject` component's `imagePlacement` prop takes precedence.
+- `FEED_IMAGE_LOADING`: `'lazy'` (default) or `'eager'` for Image bodies. Use
+  `'eager'` when the host clips its feed, such as a slide: a lazy picture
+  inside a clipping parent never loads.
 - `FEED_FILE_APPEARANCE`: `'text'` (default, a muted line) or `'chip'` (a
   bordered chip with a file icon) for FileAttachment bodies. The
   `FileAttachment` component's `appearance` prop takes precedence. A
@@ -169,8 +173,9 @@ payload keys are ignored.
 
 `dividers={{ [itemId]: 'History' }}` draws labels before items. Day headings
 and these labels branch off the rail by default; `dividerStyle="dot"` draws a
-dot on the rail instead. Root utility properties
-`--sf-font-size`, `--sf-prose-max-h`, `--sf-gutter`, `--sf-gap`, `--sf-disc`, `--sf-badge`, `--sf-badge-face`, `--sf-well`, `--sf-well-border`, `--sf-body-pt`, `--sf-body-leading`, `--sf-body-color`, `--sf-row-gap`, `--sf-rail-line-offset` and `--sf-rail-line-width` match Vue.
+dot on the rail instead. Body components size their text in em, so one mounted
+on its own, outside a kit row, follows its host's `font-size`. Root utility properties
+`--sf-font-size`, `--sf-prose-max-h`, `--sf-image-max-h`, `--sf-gutter`, `--sf-gap`, `--sf-disc`, `--sf-badge`, `--sf-badge-face`, `--sf-well`, `--sf-well-border`, `--sf-body-pt`, `--sf-body-leading`, `--sf-body-color`, `--sf-row-gap`, `--sf-rail-line-offset` and `--sf-rail-line-width` match Vue.
 Glyph intent stays an app-owned `data-sf-intent`; edit `FeedIcon.tsx` to change
 icon mapping. Avatars read `media.initials` and `media.color` first, then the
 older snapshot `data.initials`/`data.avatar_color`, then the stable identity
@@ -215,8 +220,9 @@ applies the body's own size, and the frame follows the picture. See the root
 README's [custom Image examples](../../../README.md#custom-image-renderers).
 
 `interactive` defaults to true and keeps native `<details>` with its print
-rules. Set false for a static feed; `collapsed` sets the initial group state
-(null opens static groups). Static collapsed members stay in the HTML with
+rules. Set false for a static feed; `collapsed` sets the group state (null
+opens static groups), and a mounted group follows later changes with the same
+morph as a click; a reader's toggle stands until `collapsed` changes again. Static collapsed members stay in the HTML with
 `hidden print:block`, so print needs no JavaScript.
 `mediaObjects={false}` leaves MediaObject bodies out of rows, groups and
 expanded members, with no `.sf-media-object` markup.

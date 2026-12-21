@@ -12,7 +12,7 @@
     `entity` is the entity the body belongs to; a form that names one of its
     image slots, or avoids repeating its label, reads it.
 --}}
-@props(['body', 'entity' => null, 'renderer' => null, 'mediaRenderer' => null, 'fileLabeller' => null])
+@props(['body', 'entity' => null, 'renderer' => null, 'mediaRenderer' => null, 'fileLabeller' => null, 'imageLoading' => 'lazy'])
 
 @php
     $type = is_array($body) ? ($body['$body'] ?? null) : null;
@@ -34,11 +34,11 @@
 @if ($component !== null && view()->exists("storyfeed::components.{$component}"))
     @php
         $rendered = $renderer ? $renderer($body, $entity) : null;
-        $rendered ??= \Storyfeed\Ui\Support\Bodies::render('storyfeed::'.$component, $body, $entity, $mediaRenderer, $fileLabeller);
+        $rendered ??= \Storyfeed\Ui\Support\Bodies::render('storyfeed::'.$component, $body, $entity, $mediaRenderer, $fileLabeller, $imageLoading);
     @endphp
 @if (trim(preg_replace('/<!--.*?-->/s', '', $rendered)) !== '')
         <div data-storyfeed-body {{ $attributes }}> {!! $rendered !!} </div>
 @endif
 @elseif ($fallback !== null)
-    <div data-storyfeed-body {{ $attributes }}> <p class="sf-body-fallback m-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">{{ $fallback }}</p> </div>
+    <div data-storyfeed-body {{ $attributes }}> <p class="sf-body-fallback m-0 text-sm text-muted-foreground [overflow-wrap:anywhere] [--text-sm:0.875em] [--text-xs:0.75em]">{{ $fallback }}</p> </div>
 @endif

@@ -19,7 +19,7 @@ import { FEED_LINK, FEED_MEDIA } from './keys'
 
 const props = defineProps<{ image: Record<string, any>; payload?: Record<string, any>; href?: string | null; linkAttributes?: Record<string, unknown> }>()
 // Feed limits inherit through CSS; a custom Image renderer passes its body to override them.
-const classes = computed(() => ['sf-media mt-2 block w-fit max-w-[min(100%,var(--sf-image-width,22rem))] overflow-hidden rounded-lg [&>img]:block [&>img]:w-auto [&>img]:h-auto [&>img]:object-contain [&>img]:max-w-full [&>img]:max-h-[var(--sf-image-height,none)]', imageClasses(props.payload ?? {})])
+const classes = computed(() => ['sf-media mt-2 block w-fit max-w-[min(100%,var(--sf-image-width,22rem))] overflow-hidden rounded-lg [&>img]:block [&>img]:w-auto [&>img]:h-auto [&>img]:object-contain [&>img]:max-w-full [&>img]:max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))]', imageClasses(props.payload ?? {})])
 
 // The same seam an entity link uses, so a docs page can make a tile inert and
 // an app can hand it a router component.

@@ -17,7 +17,7 @@ export default function FeedMedia({
     const { FEED_LINK: Link = 'a', FEED_MEDIA: Media } = useFeedOptions();
     const attributes = href ? filterAttributes(linkAttributes) : {};
     // Feed limits inherit through CSS; a custom Image renderer passes its body to override them.
-    const classes = `sf-media mt-2 block w-fit max-w-[min(100%,var(--sf-image-width,22rem))] overflow-hidden rounded-lg [&>img]:block [&>img]:w-auto [&>img]:h-auto [&>img]:object-contain [&>img]:max-w-full [&>img]:max-h-[var(--sf-image-height,none)] ${imageClasses(payload ?? {}) ?? ''} ${className}`;
+    const classes = `sf-media mt-2 block w-fit max-w-[min(100%,var(--sf-image-width,22rem))] overflow-hidden rounded-lg [&>img]:block [&>img]:w-auto [&>img]:h-auto [&>img]:object-contain [&>img]:max-w-full [&>img]:max-h-[min(var(--sf-image-height,var(--sf-image-max-h,none)),var(--sf-image-max-h,var(--sf-image-height,none)))] ${imageClasses(payload ?? {}) ?? ''} ${className}`;
     if (Media)
         return (
             <Media

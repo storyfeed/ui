@@ -126,6 +126,31 @@ try {
                 assert.equal(hosted.headline, hosted.feed, `${renderers[i]} ${text}: a hosted row's headline ignores the host's base size`);
                 assert.equal(hosted.facts / hosted.headline, 0.875, `${renderers[i]} ${text}: a hosted row's KeyValue sits one step below its headline`);
                 assert.equal(hosted.meta / hosted.headline, 0.875, `${renderers[i]} ${text}: a hosted row's meta line sits one step below its headline`);
+                // A body mounted on its own, in a host that scales its text with font-size (a slide, a phone zoom), draws every
+                // piece of text at the same ratio to the host's size as it does to its row's size in a feed: em, never rem.
+                const standalone = await frames[i].evaluate(() => {
+                    const ratios = root => [...root.querySelectorAll('.sf-body-form')].flatMap(form => [...form.querySelectorAll('*')]
+                        .filter(element => [...element.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()))
+                        // The workbench's own app body (Acme/Shipment) sizes itself; only the kit's bodies are measured.
+                        .filter(element => !element.closest('.sf-shipment'))
+                        .map(element => parseFloat(getComputedStyle(element).fontSize) / parseFloat(getComputedStyle(form.parentElement).fontSize)));
+                    const host = document.createElement('div');
+                    host.style.fontSize = '30px';
+                    for (const form of document.querySelectorAll('.sf-body-form')) {
+                        const wrapper = document.createElement('div');
+                        wrapper.className = 'sf-body-form';
+                        wrapper.append(...[...form.children].map(child => child.cloneNode(true)));
+                        const slot = document.createElement('div');
+                        slot.append(wrapper);
+                        host.append(slot);
+                    }
+                    document.body.append(host);
+                    const result = { feed: ratios(document.querySelector('main')), host: ratios(host) };
+                    host.remove();
+                    return result;
+                });
+                assert.ok(standalone.feed.length > 100, `${renderers[i]}: body text to measure (${standalone.feed.length})`);
+                assert.deepEqual(standalone.host.map(ratio => ratio.toFixed(4)), standalone.feed.map(ratio => ratio.toFixed(4)), `${renderers[i]} ${text}: a body on its own follows its host's font size, at the ratios it draws in a row`);
                 // The rail's size variables reach a row from the feed or any element around it; unset, they default from --sf-font-size.
                 const rails = await frames[i].evaluate(() => {
                     const vars = { '--sf-gutter': '4rem', '--sf-gap': '2rem', '--sf-disc': '3rem', '--sf-badge': '1.25rem', '--sf-badge-face': '1.5rem' };

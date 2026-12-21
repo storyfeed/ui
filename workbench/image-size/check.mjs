@@ -28,7 +28,7 @@ try {
     const RLinkedImage = ({ payload, entityMedia, entityUrl }) => rh(RMedia, { image: pictureOf(payload, entityMedia), payload, href: entityUrl });
     const rows = JSON.parse(await readFile('build/image-size/rows.json','utf8'));
     const names = ['thumbnail','inline','card','feature','full'];
-    const payload = size => ({ $body:'Storyfeed/Body/Image',$v:3,src:'media/fair.jpg',width:1200,height:800,alt:'Fair',$meta:{size} });
+    const payload = size => ({ $body:'Storyfeed/Body/Image',$v:3,src:'media/fair.svg',width:1200,height:800,alt:'Fair',$meta:{size} });
     let html = '';
     for (const theme of ['light','dark']) for (const name of names) {
         const item = {kind:'activity',id:'1',verb:null,published_at:null,headline_template:null,headline:'Maple Street Fair',object:{type:'project',id:'1',label:'Maple Street Fair',body:[payload(name)]}};
@@ -38,10 +38,17 @@ try {
     }
     // Test feed precedence with real feed components, including the icon-slot optimization.
     for (const own of [undefined,'inline','full']) for (const kit of ['vue','react']) {
-        const item = {kind:'activity',id:'1',verb:null,published_at:null,headline_template:null,headline:'Maple Fair',object:{type:'project',id:'1',label:'Maple Fair',body:[{...payload(own),src:undefined,image:'icon'}],media:{icon:{src:'media/fair.jpg',alt:'Fair',width:1200,height:800}}}};
+        const item = {kind:'activity',id:'1',verb:null,published_at:null,headline_template:null,headline:'Maple Fair',object:{type:'project',id:'1',label:'Maple Fair',body:[{...payload(own),src:undefined,image:'icon'}],media:{icon:{src:'media/fair.svg',alt:'Fair',width:1200,height:800}}}};
         const props = {items:[item],imageSize:'card',grouped:false};
         const row = kit === 'vue' ? await vr(createSSRApp({render:()=>vh(VFeed,props)})) : rr(rh(RFeed,props));
         html += `<div data-kit="${kit}" data-precedence="${own ?? 'inherit'}" style="width:640px">${row}</div>`;
+    }
+    // A host that picks no size: the Image body's height follows the inherited --sf-image-height.
+    for (const kit of ['vue','react']) {
+        const item = {kind:'activity',id:'1',verb:null,published_at:null,headline_template:null,headline:'Maple Fair',object:{type:'project',id:'1',label:'Maple Fair',body:[{...payload(undefined),$meta:{}}]}};
+        const props = {items:[item],grouped:false,rail:'activity-only',interactive:false};
+        const row = kit === 'vue' ? await vr(createSSRApp({render:()=>vh(VFeed,props)})) : rr(rh(RFeed,props));
+        html += `<div data-kit="${kit}" data-unsized style="width:640px">${row}</div>`;
     }
     await writeFile('build/image-size/preview/parity.html',`<!doctype html><link rel="stylesheet" href="preview.css"><body>${html}</body>`);
     const page = await browser.newPage({viewport:{width:1400,height:1100}});
@@ -93,17 +100,49 @@ try {
         await page.evaluate(()=>{document.querySelector('#app-theme').remove();document.querySelector('link').sheet.disabled=false;});
     }
     await writeFile('build/image-size/theme-results.json',JSON.stringify(themeResults,null,2));
+    // A host caps every picture's height from around the feed, as a slide does
+    // with its room: --sf-image-max-h lowers each size's own limit and never
+    // raises it, in every kit. Unsized pictures also follow --sf-image-height.
+    const capped = async (selector, vars) => page.locator(selector).evaluateAll((nodes, vars) => nodes.map(node => {
+        for (const [name, value] of Object.entries(vars)) node.style.setProperty(name, value);
+        const img = node.querySelector('.sf-image img'), r = img.getBoundingClientRect();
+        const row = { kit: node.dataset.kit, size: node.dataset.size ?? 'none', theme: node.className, width: r.width, height: r.height };
+        for (const name of Object.keys(vars)) node.style.removeProperty(name);
+        return row;
+    }), vars);
+    for (const cap of [100, 200]) {
+        for (const row of await capped('[data-size]', { '--sf-image-max-h': `${cap}px` })) {
+            const before = sizes.find(value => value.kit === row.kit && value.size === row.size && value.theme === row.theme);
+            const height = Math.min(before.height, cap);
+            // object-contain keeps the whole picture inside the capped box.
+            assert.ok(Math.abs(row.height - height) < 1 && row.width <= before.width + 1, JSON.stringify({ cap, row, before }));
+        }
+    }
+    const unsized = await capped('[data-unsized]', {});
+    for (const vars of [{ '--sf-image-height': '100px' }, { '--sf-image-max-h': '100px' }, { '--sf-image-height': '150px', '--sf-image-max-h': '100px' }, { '--sf-image-height': '100px', '--sf-image-max-h': '150px' }]) {
+        for (const row of await capped('[data-unsized]', vars)) {
+            const before = unsized.find(value => value.kit === row.kit);
+            assert.ok(before.height > 100 && Math.abs(row.height - 100) < 1, JSON.stringify({ vars, row, before }));
+        }
+    }
     await page.locator('[data-size="card"]').evaluateAll(nodes=>nodes.forEach(node=>node.classList.add('[--sf-image-size-card:20rem]', '[--sf-image-size-card-height:15rem]')));
     const tuned = await page.locator('[data-size="card"] .sf-image img').evaluateAll(imgs=>imgs.map(img=>({width:img.clientWidth,height:img.clientHeight})));
     for(const row of tuned) assert.ok(Math.abs(row.width-320)<1 && Math.abs(row.height-240)<1,JSON.stringify(row));
     // Tall/wide pictures remain contained; full retains an existing declared width.
     const css = await readFile('build/image-size/preview/preview.css', 'utf8');
-    const shapesHtml = [ [800,1200,'card'], [1600,400,'card'], [160,120,'full'] ].map(([width,height,size]) => rr(rh(RImage,{payload:{$body:'Storyfeed/Body/Image',$v:3,src:`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'%3E%3Crect width='${width}' height='${height}' fill='tomato'/%3E%3C/svg%3E`,width,height,$meta:{size}}}))).join('');
+    const shapesHtml = [ [800,1200,'card'], [1600,400,'card'], [160,120,'full'], [604,447,undefined] ].map(([width,height,size]) => rr(rh(RImage,{payload:{$body:'Storyfeed/Body/Image',$v:3,src:`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'%3E%3Crect width='${width}' height='${height}' fill='tomato'/%3E%3C/svg%3E`,width,height,$meta:{size}}}))).join('');
     await page.setContent(`<style>${css}</style><div class="w-160">${shapesHtml}</div>`);
+    await page.locator('.sf-image').last().evaluate(figure => figure.parentElement.insertBefore(Object.assign(document.createElement('div'), { id: 'capped' }), figure).append(figure));
+    await page.locator('#capped').evaluate(host => host.style.setProperty('--sf-image-height', '246px'));
     await page.locator('img').evaluateAll(async imgs=>{for(const img of imgs) await img.decode();});
     const shapes = await page.locator('img').evaluateAll(imgs=>imgs.map(img=>({width:img.clientWidth,height:img.clientHeight,fit:getComputedStyle(img).objectFit})));
     for(const row of shapes.slice(0,2)) {assert.equal(row.fit,'contain'); assert.ok(row.width<=384 && row.height<=288);}
     assert.equal(shapes[2].width,160);
+    // A picture whose height limit binds draws a box of its own shape, with no side bands: the portrait under
+    // card's 288px, and a 604×447 photo capped at 246px by its host (332×246, never 640×246).
+    const ratios = [800/1200, 1600/400, 160/120, 604/447];
+    for (const [i, row] of shapes.entries()) assert.ok(Math.abs(row.width / row.height - ratios[i]) < 0.01, JSON.stringify({ i, row }));
+    assert.ok(Math.abs(shapes[3].height - 246) < 1, JSON.stringify(shapes[3]));
 
     // Custom renderers use FeedMedia, not the kit's Image. Exercise both links and
     // divs, inherited/own sizes, height-limited portraits and small intrinsic logos.
@@ -138,6 +177,19 @@ try {
                 const rect = element => { const r = element.getBoundingClientRect(); return { width: r.width, height: r.height }; };
                 return { index: Number(node.dataset.mediaCase), theme: node.className, frame: rect(frame), image: rect(img), column: rect(node.querySelector('.sf-body')).width, fit: getComputedStyle(img).objectFit, background: getComputedStyle(frame).backgroundColor, href: frame.getAttribute('href') };
             }));
+            // The host's cap reaches custom renderers' frames too.
+            if (hostWidth === 640) {
+                const capped = await page.locator(`[data-media-case][data-kit="${kit}"]`).evaluateAll(nodes => nodes.map(node => {
+                    node.style.setProperty('--sf-image-max-h', '50px');
+                    const frame = node.querySelector('.sf-media').getBoundingClientRect(), image = node.querySelector('.sf-media img').getBoundingClientRect();
+                    node.style.removeProperty('--sf-image-max-h');
+                    return { index: Number(node.dataset.mediaCase), frame: [frame.width, frame.height], image: [image.width, image.height] };
+                }));
+                for (const row of capped) {
+                    const uncapped = actual.find(value => value.index === row.index);
+                    assert.ok(Math.abs(row.image[1] - Math.min(50, uncapped.image.height)) < 1 && Math.abs(row.frame[1] - row.image[1]) < 1, JSON.stringify({ kit, row, uncapped }));
+                }
+            }
             for (const row of actual) {
                 const sample = mediaCases[row.index];
                 const size = ['inherit', 'unknown'].includes(sample.size) ? 'card' : sample.size;
@@ -160,6 +212,6 @@ try {
     await page.screenshot({path:'build/image-size/preview/mobile.png',fullPage:true});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await writeFile('build/image-size/measurements.json',JSON.stringify({sizes,precedence},null,2));
-    console.log('PASS: 30 kit/theme/size samples match in preview and compiled bare-kit CSS; 6 precedence cases; wrapper retuning; app @theme emission; no inline size styles; mobile has no overflow.');
+    console.log('PASS: 30 kit/theme/size samples match in preview and compiled bare-kit CSS; 6 precedence cases; host height caps; wrapper retuning; app @theme emission; no inline size styles; mobile has no overflow.');
     console.log(`PASS: ${mediaMeasurements.length} custom-renderer samples honour feed/body sizes; frames match pictures in light/dark at 640/320px; parent-js source scan emits sizing utilities.`);
 } finally { await browser.close();await server.close(); }

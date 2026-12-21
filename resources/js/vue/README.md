@@ -101,7 +101,7 @@ invert and code needs a dark surface in both themes.
 
   app.provide(FEED_HEADLINE_TEXT, inlineCode);
   ```
-- `MediaObject.vue` accepts `image-placement="beside|below"`. Beside is the
+- `MediaObject.vue` accepts `image-placement="beside|below|figure"`. Beside is the
   compact picture beside the text, which keeps its shape: an `icon` is a 4rem square;
   a picture with a declared `width` and `height` is 4rem tall at its own ratio, clamped between 1:1 and 2:1 (cropped only beyond that); one without shows whole at 6rem wide, up to 8rem tall. On a narrow card the picture stacks above the text.
   Below draws the photograph after the prose at its normal
@@ -109,6 +109,9 @@ invert and code needs a dark surface in both themes.
   that posture to automatic body rendering throughout a feed; a prop wins.
   `figure` drops the card: subject, the picture at full width (up to 18rem
   tall), the whole text, the footnote, then the files.
+- Provide `FEED_IMAGE_LOADING` with `'eager'` to load Image bodies at once
+  instead of lazily (`'lazy'`, the default), for a host that clips its feed,
+  such as a slide: a lazy picture inside a clipping parent never loads.
 - Provide `FEED_FILE_APPEARANCE` with `'chip'` to draw FileAttachment bodies
   as a bordered chip with a file icon instead of a muted line (`'text'`, the
   default). `FileAttachment.vue`'s `appearance` prop wins. A MediaObject's own
@@ -155,7 +158,9 @@ trailing rail; a next cursor keeps it connected to the pager.
 
 `--sf-font-size` (default `1rem`) scales the whole feed, and every row sizes
 from it, never from the host page: headline 1em, meta and bodies 0.875em,
-footnotes and captions 0.75em (see the root README's type scale). Verbatim
+footnotes and captions 0.75em (see the root README's type scale). Bodies size
+their text in em from the text around them, so a body component mounted on its
+own, outside a kit row, follows its host's `font-size`. Verbatim
 Prose uses `--sf-code-bg`/`--sf-code-fg`. Flowing text is never
 capped; code and verbatim blocks scroll past `--sf-prose-max-h` (default `24rem`),
 and a body's own `$meta.maxHeight` overrides either; see the root README.
@@ -168,7 +173,8 @@ along the rail, keeping the headline aligned with single-actor rows.
 Initials and icons scale with the disc or badge they sit in, and a badge
 keeps its centre where its default size puts it, so a larger one grows
 outward from the disc's corner.
-`--sf-well` and `--sf-well-border` set the fill and edge of card-shaped
+`--sf-image-max-h` caps every picture's height, whatever its size (see the
+root README's image sizes). `--sf-well` and `--sf-well-border` set the fill and edge of card-shaped
 bodies from any ancestor; unset, both mix from your tokens (see the root README).
 `--sf-body-pt`, `--sf-body-leading`, `--sf-body-color`, `--sf-row-gap`,
 `--sf-rail-line-offset` and `--sf-rail-line-width` tune a row's body and rail;
@@ -218,7 +224,9 @@ Both reach expanded members. See the root README's
 [Progress / steps recipe](../../../README.md#progress--steps).
 
 `interactive` defaults to true. Set it false for a static feed; `collapsed`
-selects its initial group state (null opens static groups). Collapsed members
+selects the group state (null opens static groups), and a mounted group follows
+later changes with the same morph as a click; a reader's toggle stands until
+`collapsed` changes again. Collapsed members
 stay in the HTML with `hidden print:block`, so print needs no JavaScript.
 `:media-objects="false"` leaves MediaObject bodies out of rows, groups and
 expanded members, with no `.sf-media-object` markup.
