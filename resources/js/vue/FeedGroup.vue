@@ -67,21 +67,26 @@ const expanded = ref(requested.value);
 // Every toggle morphs: the strip's tiles fly into the member rows (ui#30).
 const row = ref<HTMLElement | null>(null);
 
+// What the latest request shows, ahead of a morph still pending: each morph
+// applies it when it runs, so the last request wins.
+let wanted = expanded.value;
+
 function show(open: boolean) {
+    wanted = open;
     morph(row.value, async () => {
-        expanded.value = open;
+        expanded.value = wanted;
         await nextTick();
     });
 }
 
 function toggle() {
-    show(!expanded.value);
+    show(!wanted);
 }
 
 // A reader's toggle stands until the host asks again; a request for what
 // already shows does nothing.
 watch(requested, (open) => {
-    if (open !== expanded.value) {show(open);}
+    if (open !== wanted) {show(open);}
 });
 
 const time = useRelativeTime(toRef(() => props.item.published_at));
