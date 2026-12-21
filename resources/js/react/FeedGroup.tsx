@@ -39,7 +39,14 @@ export default function FeedGroup({
     // Every toggle morphs: the strip's tiles fly into the member rows (ui#30).
     // The summary's own toggle is cancelled so the change lands inside the transition.
     const row = useRef<HTMLDivElement>(null);
-    const toggleOpen = () => morph(row.current, () => flushSync(() => setOpen((value) => !value)));
+    // What the latest request shows, ahead of a morph still pending: each morph
+    // applies it when it runs, so the last request wins.
+    const wanted = useRef(open);
+    const morphToWanted = () => morph(row.current, () => flushSync(() => setOpen(wanted.current)));
+    const toggleOpen = () => {
+        wanted.current = !wanted.current;
+        morphToWanted();
+    };
     // The group follows each later change to what the host and the payload ask
     // for, with the same morph. A reader's toggle stands until the host asks
     // again; a request for what already shows does nothing.
@@ -47,9 +54,10 @@ export default function FeedGroup({
     useEffect(() => {
         if (requested.current === open) return;
         requested.current = open;
-        if (open === isOpen) return;
+        if (open === wanted.current) return;
+        wanted.current = open;
         // A microtask, so flushSync runs outside React's commit and the change lands inside the transition.
-        queueMicrotask(() => morph(row.current, () => flushSync(() => setOpen(open))));
+        queueMicrotask(morphToWanted);
     }, [open]);
     const onSummaryClick = (event: MouseEvent<HTMLElement>) => {
         event.preventDefault();
@@ -127,7 +135,12 @@ export default function FeedGroup({
                                 ? 'group/disclosure sf-disclosure print:[&::details-content]:block print:[&::details-content]:[content-visibility:visible]'
                                 : undefined
                         }
-                        {...(togglable ? { open: isOpen, onToggle: (event: SyntheticEvent<HTMLElement>) => setOpen((event.currentTarget as HTMLDetailsElement).open) } : {})}
+                        {...(togglable ? { open: isOpen, onToggle: (event: SyntheticEvent<HTMLElement>) => {
+                            const shown = (event.currentTarget as HTMLDetailsElement).open;
+                            // The browser opened it itself (find in page): the next toggle starts from there.
+                            if (shown !== isOpen) wanted.current = shown;
+                            setOpen(shown);
+                        } } : {})}
                     >
                         {togglable && (
                             <summary onClick={onSummaryClick} data-sf-toggle="" className="sf-toggle mt-1 inline-flex min-h-6 items-center cursor-pointer list-none rounded-sm border-0 bg-transparent p-0 text-sm leading-[1.6] font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden print:hidden">

@@ -49,7 +49,7 @@ const instrument = () => {
             record.animations = document.getAnimations()
                 .filter(animation => animation.effect?.pseudoElement?.startsWith('::view-transition'))
                 .map(animation => ({ pseudo: animation.effect.pseudoElement, state: animation.playState, ...animation.effect.getTiming() }));
-        }));
+        }), () => {}); // A transition skipped by the next one never runs, as morph() allows.
         return transition;
     };
 };
@@ -232,6 +232,37 @@ try {
                     assert.deepEqual(out.before.map(m => [m.src, m.side]), srcs.map(src => [src, 'strip']), 'the host opening flies the strip tiles');
                     assert.deepEqual(out.after.map(m => [m.src, m.side]).sort(), srcs.map(src => [src, 'members']).sort(), 'into the member rows');
                 }
+                assert.deepEqual(errors, []);
+            });
+            await context.close();
+        }
+
+        // The latest request wins while a morph is pending: a host that opens a group
+        // and closes it again before the transition's update runs leaves it closed.
+        // The update is held until both requests are in, as a busy frame would.
+        if (motions.has('morph') && kit !== 'blade') {
+            const label = `${kit} host collapsed during a pending morph`;
+            const { context, page, group, errors } = await open(kit, path);
+            const host = value => page.evaluate(value => window.storyfeedWorkbench.collapse('Strip: photos uploaded to an album', value), value);
+            await page.evaluate(() => {
+                window.__gate = new Promise(resolve => { window.__release = resolve; });
+                const start = document.startViewTransition.bind(document);
+                document.startViewTransition = update => start(async () => { await window.__gate; await update(); });
+            });
+            await host(false);
+            await page.waitForFunction(() => window.__morphs.length === 1);
+            await host(true);
+            await page.waitForTimeout(100);
+            await page.evaluate(() => window.__release());
+            await settled(page);
+            const closed = await membersShown(group);
+            await host(false);
+            await page.waitForTimeout(100);
+            await settled(page);
+            const reopened = await membersShown(group);
+            check(label, () => {
+                assert.equal(closed, false, 'the close asked for while the open was pending stands');
+                assert.equal(reopened, true, 'and the host can open it again');
                 assert.deepEqual(errors, []);
             });
             await context.close();
