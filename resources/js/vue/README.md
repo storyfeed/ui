@@ -207,7 +207,8 @@ a small thumbnail beside the row's other bodies rather than full width. The thum
 excluding `href`, event handlers and invalid names. A missing URL or tombstone
 renders an unlinked image. An app that registers its own Image renderer through
 `FEED_BODIES` draws icon Image bodies in place instead. Provide `FEED_MEDIA` with a component receiving
-`image`, `href`, `linkAttributes` and the kit classes to render media yourself
+`image`, `href`, `linkAttributes`, `label` (the entity's label when a link's image has no alt text,
+else null) and the kit classes to render media yourself
 (for example, a lightbox button). It draws every picture: an Image body's own
 (with `href` null, since a row's picture does not navigate), media objects and
 group tiles.

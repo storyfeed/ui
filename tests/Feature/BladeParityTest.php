@@ -399,7 +399,7 @@ it('draws an Image body naming the icon slot as the linked thumbnail and lets th
         return '<button class="'.e($classes).'">Lightbox</button>';
     };
     expect(Blade::render($template, compact('item', 'renderers')))->toContain('Lightbox', 'size-10!')->not->toContain('<img');
-    expect($received)->toBe(['image' => [...$icon, 'alt' => 'Dal'], 'href' => '/dishes/7', 'attributes' => ['target' => '_blank', 'data-route' => 'dish']]);
+    expect($received)->toBe(['image' => [...$icon, 'alt' => 'Dal'], 'href' => '/dishes/7', 'attributes' => ['target' => '_blank', 'data-route' => 'dish'], 'label' => null]);
     $item['object']['url'] = null;
     expect(Blade::render($template, compact('item', 'renderers')))->toContain('Lightbox');
     expect($received['href'])->toBeNull()->and($received['attributes'])->toBe([]);
@@ -729,4 +729,25 @@ it('meets the Refactoring UI fixes: lifted wells, on-scale name tiles, edged dar
     expect($strip)->toContain('sf-media-strip__name', 'rounded-lg bg-muted', 'text-xs')->not->toContain('text-[length:--spacing(2.75)]');
     $item = ['kind' => 'activity', 'headline' => 'Posted', 'actor' => ['type' => 'user', 'id' => 'ada', 'label' => 'Ada']];
     expect(Blade::render('<x-storyfeed::item :item="$item" rail="actor" />', compact('item')))->toContain('ring-background dark:inset-ring dark:inset-ring-white/20');
+});
+
+it('names a picture link from its entity label when the image has no alt, and rings every media link on hover', function () {
+    $photo = fn (int $n, array $image = []) => ['type' => 'photo', 'id' => (string) $n, 'label' => "IMG_{$n}.jpg", 'url' => "/photos/{$n}", 'body' => [['$body' => 'Storyfeed/Body/Image', 'image' => 'preview', ...$image]], 'media' => ['preview' => ['src' => "/p{$n}.jpg", 'width' => 192, 'height' => 144]]];
+    $ben = ['type' => 'person', 'id' => 'ben', 'label' => 'Ben Okafor', 'url' => '/people/ben'];
+    $item = ['kind' => 'group', 'headline' => 'Updates', 'count' => 3, 'children' => array_map(fn ($object) => ['kind' => 'activity', 'headline' => 'Member', 'object' => $object], [$photo(1), $photo(2, ['alt' => 'A sunset']), $ben])];
+    $strip = explode('sf-children', Blade::render('<x-storyfeed::group :group="$item" />', compact('item')))[0];
+    $link = fn (string $href) => preg_match('/<a href="'.preg_quote($href, '/').'"[^>]*>.*?<\/a>/s', $strip, $m) ? $m[0] : '';
+
+    // An image without alt text is named by its entity; one with alt text keeps it as the name.
+    expect($link('/photos/1'))->toContain('alt=""', '<span class="sr-only">IMG_1.jpg</span>', 'hover:ring-2')
+        ->and($link('/photos/2'))->toContain('alt="A sunset"', 'hover:ring-2')->not->toContain('sr-only')
+        ->and($link('/people/ben'))->toContain('hover:ring-2');
+
+    // A row's beside-thumbnail links to its object, named the same way.
+    $mug = ['kind' => 'activity', 'headline' => 'Ada added a mug', 'object' => ['type' => 'product', 'id' => 'mug', 'label' => 'Blue mug', 'url' => '/products/mug', 'body' => [['$body' => 'Storyfeed/Body/Image', 'image' => 'icon']], 'media' => ['icon' => ['src' => '/mug.svg']]]];
+    expect(Blade::render('<x-storyfeed::item :item="$item" />', ['item' => $mug]))->toMatch('/<a href="\/products\/mug"[^>]*hover:ring-2[^>]*><img[^>]+alt=""[^>]*><span class="sr-only">Blue mug<\/span><\/a>/');
+
+    // An unlinked picture is not a control: no name and no hover ring.
+    $image = ['src' => '/p1.jpg', 'alt' => ''];
+    expect(Blade::render('<x-storyfeed::media :image="$image" label="IMG_1.jpg" />', compact('image')))->not->toContain('sr-only', 'hover:ring');
 });
