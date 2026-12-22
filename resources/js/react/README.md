@@ -209,7 +209,8 @@ links to the object's link (`node.object.link.href`, or `url` before core 0.17) 
 except `href`, event handlers and invalid names. Missing URLs and tombstones
 produce unlinked images. An app that registers its own Image renderer through
 `FEED_BODIES` draws icon Image bodies in place instead. `FeedProvider` accepts `FEED_MEDIA`, a component
-receiving `image`, `href`, `linkAttributes` and `className`, for a host media
+receiving `image`, `href`, `linkAttributes`, `label` (the entity's label when a
+link's image has no alt text, else null) and `className`, for a host media
 renderer such as a lightbox. It draws every picture: an Image body's own (with
 `href` null, since a row's picture does not navigate), media objects and group
 tiles.

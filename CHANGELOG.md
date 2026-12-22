@@ -12,11 +12,13 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 ### Fixed
 
 - A group strip's name tiles wrap between words instead of hyphenating, in Blade, Vue and React. The tiles set `hyphens: auto`, so at a phone's width a title broke mid-word with a hyphen ("Annual engage-ment, fir…"), and the space it took could hide the words that told two records with the same opening apart. A tile now wraps its label at spaces, and one with room for a fourth line (3.9rem inside, which a 390px phone gives it) uses it before truncating with an ellipsis, so both "Annual engagement, first quarter" and "…, second quarter" show in full there. Narrower tiles keep three lines. Only a single word too wide for the tile still breaks, without a hyphen.
+- A picture that links to its entity is named by the entity's label when its image has no alt text, in Blade, Vue and React. A group strip's picture tile or a row's thumbnail with `alt=""` was a link with no accessible name, so a screen reader announced just "link". The link now carries the label as visually hidden text; a picture with alt text keeps it as the name, and an unlinked picture is unchanged. `FeedMedia` and `<x-storyfeed::media>` take a `label`, and a host `FEED_MEDIA` component or Blade `media` callback receives it, set only when the link needs it. The workbench's axe check now runs `link-name` too.
+- Media links show a change on hover, as every other link does, in Blade, Vue and React: a picture tile, a name tile and a row's thumbnail draw a subtle ring. Unlinked pictures stay still.
 
 ### Copied files changed
 
-- Vue: `FeedMediaStrip.vue`
-- React: `FeedMediaStrip.tsx`
+- Vue: `FeedItem.vue`, `FeedMedia.vue`, `FeedMediaStrip.vue`
+- React: `FeedItem.tsx`, `FeedMedia.tsx`, `FeedMediaStrip.tsx`
 
 ## v0.21.1 - 2026-12-22
 

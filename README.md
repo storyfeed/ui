@@ -669,7 +669,7 @@ application callbacks to every row and group child:
 | `fileLabel` | `{name, mediaType}` array | optional file-kind label; null uses the built-in MIME map |
 | `form` | body array, owning `Entity` or null | body HTML; null uses the built-in renderer |
 | `mediaTiles`, `mediaOverflow` | group `FeedItem` | replacement sample tiles or overflow count |
-| `media` | `{image, href, attributes}` tile array, Tailwind class string | complete picture/tile HTML, including an optional lightbox |
+| `media` | `{image, href, attributes, label}` tile array (`label` names a link whose image has no alt text, else null), Tailwind class string | complete picture/tile HTML, including an optional lightbox |
 
 Callbacks are trusted application code and their HTML is not sanitized; stored
 payloads never supply callbacks. Body text itself is escaped or sanitized.

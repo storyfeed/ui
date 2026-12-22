@@ -1087,6 +1087,24 @@ test("a stored or custom-slot Image stands for its entity in a group's strip", (
     assert.match(html, /src="\/chart\.svg"/);
 });
 
+test('names a picture link from its entity label when the image has no alt, and rings every media link on hover', () => {
+    const photo = (n, image = {}) => ({ ...stripPhoto(n), body: [{ $body: 'Storyfeed/Body/Image', image: 'preview', ...image }] });
+    const strip = raw('FeedGroup', { item: { ...group, count: 3, children: [photo(1), photo(2, { alt: 'A sunset' }), stripBen].map((object, n) => stripMember(n, object)), children_truncated: false, sample: { actors: group.sample.actors } } }).replace(/<!--.*?-->/g, '').split(/(?<!data-)sf-children/)[0];
+    const link = (href) => strip.match(new RegExp(`<a[^>]*href="${href}"[^>]*>.*?</a>`, 's'))?.[0] ?? '';
+    // An image without alt text is named by its entity; one with alt text keeps it as the name.
+    assert.match(link('/photos/1'), /alt=""[^>]*\/?><span class="sr-only">IMG_1\.jpg<\/span>/);
+    assert.match(link('/photos/1'), /hover:ring-2/);
+    assert.match(link('/photos/2'), /alt="A sunset"/);
+    assert.doesNotMatch(link('/photos/2'), /sr-only/);
+    assert.match(link('/photos/2'), /hover:ring-2/);
+    assert.match(link('/people/ben'), /hover:ring-2/);
+    // A row's beside-thumbnail links to its object, named the same way.
+    const mug = { type: 'product', id: 'mug', label: 'Blue mug', url: '/products/mug', body: [{ $body: 'Storyfeed/Body/Image', image: 'icon' }], media: { icon: { src: '/mug.svg' } } };
+    assert.match(raw('FeedItem', { item: { ...activity, object: mug } }).replace(/<!--.*?-->/g, ''), /<a[^>]*href="\/products\/mug"[^>]*hover:ring-2[^>]*><img[^>]+alt=""[^>]*\/?><span class="sr-only">Blue mug<\/span><\/a>/);
+    // An unlinked picture is not a control: no name and no hover ring.
+    assert.doesNotMatch(raw('FeedMedia', { image: { src: '/p1.jpg', alt: '' }, label: 'IMG_1.jpg' }), /sr-only|hover:ring/);
+});
+
 test('expanding a group hides its strip and keeps its rail faces in place (ui#47)', () => {
     const item = { ...group, count: 2, headline_template: null, children: [stripMember(1, stripPhoto(1)), stripMember(2, stripPhoto(2))], sample: { actors: [person('A'), person('B')] } };
     for (const interactive of [true, false]) {

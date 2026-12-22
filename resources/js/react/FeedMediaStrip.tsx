@@ -30,12 +30,12 @@ export default function FeedMediaStrip({
         <div data-sf-strip="" className="sf-media-strip mt-2 grid max-w-88 grid-cols-4 gap-1">
             {tiles.map((tile, i) =>
                 tile.image ? (
-                    <FeedMedia key={i} image={tile.image} href={tile.href} linkAttributes={tile.linkAttributes} className={tileClass} />
+                    <FeedMedia key={i} image={tile.image} href={tile.href} linkAttributes={tile.linkAttributes} label={tile.label} className={tileClass} />
                 ) : tile.link ? (
                     <Link
                         key={i}
                         {...linkProps(tile.link, Link)}
-                        className="sf-media-strip__link flex rounded-lg no-underline focus-visible:outline-2 focus-visible:outline-ring"
+                        className="sf-media-strip__link flex rounded-lg no-underline transition-shadow hover:ring-2 hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
                     >
                         <span className="sf-media-strip__name @container flex aspect-square min-w-0 items-center justify-center overflow-hidden rounded-lg bg-muted p-1 text-center size-full">
                             <span className="line-clamp-3 text-xs leading-[1.3] break-words text-muted-foreground @min-[3.9rem]:line-clamp-4">{tile.label}</span>
