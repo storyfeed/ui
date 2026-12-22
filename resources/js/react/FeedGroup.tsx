@@ -3,13 +3,14 @@ import { flushSync } from 'react-dom';
 import type { GroupNode } from '../shared/types';
 import { actorStrip } from '../shared/actors';
 import { strip as stripOf } from '../shared/strip';
-import FeedItem, { FeedHeadRow, useNodeTime } from './FeedItem';
+import FeedItem, { FeedHeadRow, headingLevel as validLevel, useNodeTime } from './FeedItem';
 import type { NodeProps } from './FeedItem';
 import FeedHeadline from './FeedHeadline';
 import FeedMeta from './FeedMeta';
 import FeedActorStrip from './FeedActorStrip';
 import FeedMediaStrip from './FeedMediaStrip';
 import Rail from './Rail';
+import { FeedProvider, useFeedOptions } from './context';
 import { MORPH_CLASSES, morph } from '../shared/motion';
 export default function FeedGroup({
     item,
@@ -26,6 +27,7 @@ export default function FeedGroup({
     headline,
 }: NodeProps & { item: GroupNode }) {
     const timestamp = useNodeTime(item, time);
+    const headingLevel = validLevel(useFeedOptions().FEED_HEADING_LEVEL);
     const faces = (item.sample.actors ?? []).slice(0, 2);
     const open =
         item.expanded ||
@@ -107,7 +109,7 @@ export default function FeedGroup({
                 {headline ? (
                     <FeedHeadRow>{headline({ node: item })}</FeedHeadRow>
                 ) : (
-                    <div className="sf-head flex items-baseline gap-3">
+                    <FeedHeadRow>
                         <FeedHeadline
                             template={item.headline_template}
                             headline={item.headline}
@@ -119,7 +121,7 @@ export default function FeedGroup({
                             verb={item.verb}
                             aggregate
                         />
-                    </div>
+                    </FeedHeadRow>
                 )}
                 <FeedMeta node={item} templates={[item.headline_template]}>
                     {timestamp}
@@ -159,6 +161,8 @@ export default function FeedGroup({
                                     : ''
                             }`}
                         >
+                            {/* Opt-in headings: the members sit one level below this group's headline. */}
+                            <FeedProvider FEED_HEADING_LEVEL={headingLevel ? Math.min(headingLevel + 1, 6) : null}>
                             {item.children.map((child, i) => (
                                 <FeedItem
                                     key={child.id}
@@ -177,6 +181,7 @@ export default function FeedGroup({
                                     headline={headline}
                                 />
                             ))}
+                            </FeedProvider>
                             {hidden > 0 && (
                                 <p className="sf-overflow pl-[calc(var(--sf-gutter-v)+var(--sf-gap-v))] text-sm leading-[1.6] text-muted-foreground">
                                     …and {hidden} more not shown

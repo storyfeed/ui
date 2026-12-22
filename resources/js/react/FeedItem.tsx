@@ -37,9 +37,21 @@ function rendersNothing(node: ReactNode): boolean {
     if (isValidElement<{ children?: ReactNode }>(node) && node.type === Fragment) return rendersNothing(node.props.children);
     return false;
 }
-/** The head row around a `headline` render prop. An empty one draws no row at all. */
+/** An opted-in heading level, 1 to 6, else null: anything else leaves headlines plain. */
+export const headingLevel = (level: unknown): number | null => (Number.isInteger(level) && (level as number) >= 1 && (level as number) <= 6 ? (level as number) : null);
+
+/**
+ * The head row around a headline. An empty one draws no row at all. At an
+ * opted-in heading level (1 to 6, from `FEED_HEADING_LEVEL`) it is that
+ * heading, so screen-reader users can jump between rows; it looks the same
+ * either way.
+ */
 export function FeedHeadRow({ children }: { children?: ReactNode }) {
-    return rendersNothing(children) ? null : <div className="sf-head flex items-baseline gap-3">{children}</div>;
+    const level = headingLevel(useFeedOptions().FEED_HEADING_LEVEL);
+    if (rendersNothing(children)) return null;
+    if (!level) return <div className="sf-head flex items-baseline gap-3">{children}</div>;
+    const Heading = `h${level}` as 'h1';
+    return <Heading className="sf-head m-0 flex items-baseline gap-3 [font:inherit]">{children}</Heading>;
 }
 export function useNodeTime(node: FeedNode, time?: FeedRenderProps['time']) {
     const clock = useRelativeTime(node.published_at);
@@ -132,14 +144,14 @@ export default function FeedItem({
                 {headline ? (
                     <FeedHeadRow>{headline({ node: item })}</FeedHeadRow>
                 ) : (
-                    <div className="sf-head flex items-baseline gap-3">
+                    <FeedHeadRow>
                         <FeedHeadline
                             {...reading}
                             bindings={item.bindings}
                             entities={item}
                             verb={item.verb}
                         />
-                    </div>
+                    </FeedHeadRow>
                 )}
                 <FeedMeta node={item} templates={[reading.template]}>
                     {timestamp}

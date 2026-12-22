@@ -112,6 +112,10 @@ invert and code needs a dark surface in both themes.
 - Provide `FEED_IMAGE_LOADING` with `'eager'` to load Image bodies at once
   instead of lazily (`'lazy'`, the default), for a host that clips its feed,
   such as a slide: a lazy picture inside a clipping parent never loads.
+- Provide `FEED_HEADING_LEVEL` with a level from 1 to 6 to draw row headlines
+  as headings, so screen-reader users can jump between rows: a group's headline
+  at that level and its members one below (never past `h6`). They look the
+  same. Unset (the default), headlines stay plain text.
 - Provide `FEED_FILE_APPEARANCE` with `'chip'` to draw FileAttachment bodies
   as a bordered chip with a file icon instead of a muted line (`'text'`, the
   default). `FileAttachment.vue`'s `appearance` prop wins. A MediaObject's own

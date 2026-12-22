@@ -751,3 +751,25 @@ it('names a picture link from its entity label when the image has no alt, and ri
     $image = ['src' => '/p1.jpg', 'alt' => ''];
     expect(Blade::render('<x-storyfeed::media :image="$image" label="IMG_1.jpg" />', compact('image')))->not->toContain('sr-only', 'hover:ring');
 });
+
+it('draws row headlines as headings at an opt-in level: groups at it, their members one below', function () {
+    $member = fn (string $id) => ['kind' => 'activity', 'id' => $id, 'headline' => "Member {$id}", 'published_at' => '2026-09-25T11:00:00Z'];
+    $items = [
+        ['kind' => 'group', 'id' => 'g', 'headline' => 'Launch week', 'count' => 2, 'published_at' => '2026-09-25T12:00:00Z', 'children' => [$member('a'), $member('b')]],
+        ['kind' => 'activity', 'id' => 'c', 'headline' => 'Standalone entry', 'published_at' => '2026-09-25T10:00:00Z'],
+    ];
+    $heads = function (string $html) {
+        preg_match_all('/<(\w+) class="sf-head[^"]*"[^>]*>.*?(Launch week|Member \w|Standalone entry)/s', $html, $m, PREG_SET_ORDER);
+
+        return array_map(fn ($row) => $row[1].':'.$row[2], $m);
+    };
+
+    expect($heads(Blade::render('<x-storyfeed::feed :items="$items" heading-level="3" />', compact('items'))))
+        ->toBe(['h3:Launch week', 'h4:Member a', 'h4:Member b', 'h3:Standalone entry'])
+        ->and(Blade::render('<x-storyfeed::feed :items="$items" heading-level="3" />', compact('items')))->toContain('<h3 class="sf-head m-0 flex items-baseline gap-3 [font:inherit]">')
+        // Members never go past h6.
+        ->and($heads(Blade::render('<x-storyfeed::feed :items="$items" :heading-level="6" />', compact('items'))))->toBe(['h6:Launch week', 'h6:Member a', 'h6:Member b', 'h6:Standalone entry'])
+        // Off by default, and out of range is off too: the head row stays a div.
+        ->and($heads(Blade::render('<x-storyfeed::feed :items="$items" />', compact('items'))))->toBe(['div:Launch week', 'div:Member a', 'div:Member b', 'div:Standalone entry'])
+        ->and($heads(Blade::render('<x-storyfeed::feed :items="$items" heading-level="7" />', compact('items'))))->toBe(['div:Launch week', 'div:Member a', 'div:Member b', 'div:Standalone entry']);
+});

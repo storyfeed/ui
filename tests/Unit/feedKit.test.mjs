@@ -1495,6 +1495,31 @@ test('FEED_IMAGE_LOADING makes Image bodies eager in rows and group members; laz
     assert.doesNotMatch(eager, /loading="lazy"/);
 });
 
+test('FEED_HEADING_LEVEL draws row headlines as headings: groups at the level, their members one below', async () => {
+    const { FEED_HEADING_LEVEL } = await server.ssrLoadModule('/resources/js/vue/keys.ts');
+    const { default: Feed } = await server.ssrLoadModule('/resources/js/vue/FeedStream.vue');
+    const member = (id) => ({ ...activity, id, headline_template: null, headline: `Member ${id}` });
+    const items = [
+        { kind: 'group', id: 'g', verb: null, published_at: null, headline_template: null, headline: 'Launch week', count: 2, expanded: true, sample: {}, distinct: {}, children: [member('a'), member('b')] },
+        { ...activity, id: 'c', headline_template: null, headline: 'Standalone entry' },
+    ];
+    const heads = (html) => [...html.matchAll(/<(\w+) class="(sf-head[^"]*)"[^>]*>.*?(Launch week|Member \w|Standalone entry)/gs)].map((m) => `${m[1]}:${m[3]}`);
+    const draw = async (level) => {
+        const app = createSSRApp({ render: () => h(Feed, { items, grouped: false }) });
+        if (level !== null) app.provide(FEED_HEADING_LEVEL, level);
+        return renderToString(app);
+    };
+    const level3 = await draw(3);
+    assert.deepEqual(heads(level3), ['h3:Launch week', 'h4:Member a', 'h4:Member b', 'h3:Standalone entry']);
+    assert.match(level3, /<h3 class="sf-head m-0 flex items-baseline gap-3 \[font:inherit\]">/);
+    // Members never go past h6.
+    assert.deepEqual(heads(await draw(6)), ['h6:Launch week', 'h6:Member a', 'h6:Member b', 'h6:Standalone entry']);
+    // Off by default, and out of range is off too: the head row stays a div.
+    const plain = ['div:Launch week', 'div:Member a', 'div:Member b', 'div:Standalone entry'];
+    assert.deepEqual(heads(await draw(null)), plain);
+    assert.deepEqual(heads(await draw(7)), plain);
+});
+
 const posted = {
     ...activity, id: 'seam-post',
     object: { ...entity, type: 'post', id: '9', label: 'Post', media: null, body: [{ $body: 'Storyfeed/Body/MediaObject', subject: 'Post subject', content: 'Post words' }, { $body: 'Storyfeed/Body/Prose', content: 'Kept prose' }] },

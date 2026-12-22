@@ -94,6 +94,10 @@ All provider names retain the Vue seams' meaning:
 - `FEED_IMAGE_LOADING`: `'lazy'` (default) or `'eager'` for Image bodies. Use
   `'eager'` when the host clips its feed, such as a slide: a lazy picture
   inside a clipping parent never loads.
+- `FEED_HEADING_LEVEL`: a level from 1 to 6 draws row headlines as headings,
+  so screen-reader users can jump between rows: a group's headline at that
+  level and its members one below (never past `h6`). They look the same.
+  Unset (the default), headlines stay plain text.
 - `FEED_FILE_APPEARANCE`: `'text'` (default, a muted line) or `'chip'` (a
   bordered chip with a file icon) for FileAttachment bodies. The
   `FileAttachment` component's `appearance` prop takes precedence. A
