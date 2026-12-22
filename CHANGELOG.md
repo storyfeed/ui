@@ -9,6 +9,15 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ## Unreleased
 
+### Fixed
+
+- A group strip's name tiles wrap between words instead of hyphenating, in Blade, Vue and React. The tiles set `hyphens: auto`, so at a phone's width a title broke mid-word with a hyphen ("Annual engage-ment, fir…"), and the space it took could hide the words that told two records with the same opening apart. A tile now wraps its label at spaces, and one with room for a fourth line (3.9rem inside, which a 390px phone gives it) uses it before truncating with an ellipsis, so both "Annual engagement, first quarter" and "…, second quarter" show in full there. Narrower tiles keep three lines. Only a single word too wide for the tile still breaks, without a hyphen.
+
+### Copied files changed
+
+- Vue: `FeedMediaStrip.vue`
+- React: `FeedMediaStrip.tsx`
+
 ## v0.21.1 - 2026-12-22
 
 ### Fixed
