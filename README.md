@@ -137,7 +137,7 @@ export default function History({ feed }: { feed: FeedPagePayload | FeedPayload 
 
 Function components work with Inertia 2/3's React adapter and the Laravel React
 starter kit. `FeedProvider` supplies the `FEED_LINK`, `FEED_BODIES`, `FEED_COMPONENTS`, `FEED_NOW`,
-`FEED_FILE_LABELLER`, `FEED_FILE_APPEARANCE`, `FEED_IMAGE_LOADING` and `FEED_MEDIA_OBJECT_PLACEMENT` seams, and the
+`FEED_FILE_LABELLER`, `FEED_FILE_APPEARANCE`, `FEED_IMAGE_LOADING`, `FEED_HEADING_LEVEL` and `FEED_MEDIA_OBJECT_PLACEMENT` seams, and the
 `headlineText` option ([Headline text](#headline-text)). `body`, `annotations`
 and `time` render props replace Vue slots. Groups use native `<details>`.
 The initial SSR/hydration render uses stable ISO dates; after mount, labels
@@ -828,6 +828,14 @@ every kit: never linked, never passed to the headline-text formatter, and
 never read for tokens again.
 
 ## Stable hooks
+
+Row headlines are plain text unless the host opts into headings, so
+screen-reader users can jump between rows. Set `<x-storyfeed::feed
+heading-level="3" />`, provide `FEED_HEADING_LEVEL` with `3` in Vue, or pass
+`FEED_HEADING_LEVEL={3}` to React's `FeedProvider`: a group's headline becomes
+an `h3` and its members' `h4`, capped at `h6`, and an ungrouped entry an `h3`.
+They look the same. Pick a level below the page's own headings; day dividers
+are `h2`. A custom headline is wrapped in the same heading.
 
 Script against data attributes, not classes. These are the supported
 selectors, kept stable across releases in Vue, React and Blade:

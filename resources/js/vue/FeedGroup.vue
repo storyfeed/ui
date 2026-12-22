@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, toRef, useId, watch } from 'vue';
+import { computed, inject, nextTick, provide, ref, toRef, useId, watch } from 'vue';
 import EntityAvatar from './EntityAvatar.vue';
 import FeedHeadline from './FeedHeadline.vue';
 import FeedIcon from './FeedIcon.vue';
@@ -11,7 +11,8 @@ import { actorStrip } from '../shared/actors';
 import { strip as stripOf } from '../shared/strip';
 import { leading, rail as parseRail, railFor } from '../shared/rail';
 import type { Rail, RailName } from '../shared/rail';
-import { FeedHeadRow } from './slots';
+import { FeedHeadRow, headingLevel as validLevel } from './slots';
+import { FEED_HEADING_LEVEL } from './keys';
 import type { GroupNode, FeedSingularRole } from '../shared/types';
 import { useRelativeTime } from './useRelativeTime';
 import { MORPH_CLASSES, morph } from '../shared/motion';
@@ -56,6 +57,9 @@ const slots = computed(() =>
 const unnamed = computed(() => !props.item.headline_template && !props.item.headline);
 
 // The members' container, which both toggles control (ui#27).
+// Opt-in headings: this group's headline at the feed's level, its members one below.
+const headingLevel = validLevel(inject(FEED_HEADING_LEVEL, null));
+provide(FEED_HEADING_LEVEL, headingLevel ? Math.min(headingLevel + 1, 6) : null);
 const membersId = `sf-members-${useId()}`;
 
 // What the host and the payload ask for. The group opens on it, and follows
@@ -184,8 +188,8 @@ const hiddenBeyondChildren = computed(
             class="sf-body min-w-0 flex-1 pt-[var(--sf-body-pt,max(0px,calc((var(--sf-disc-v)-1lh)/2)))] [line-height:var(--sf-body-leading)] [color:var(--sf-body-color)]"
             :class="isLast && !expanded ? '' : 'sf-body--spaced pb-[var(--sf-row-gap,--spacing(5))]'"
         >
-            <FeedHeadRow v-if="$slots.headline"><slot name="headline" :node="item" /></FeedHeadRow>
-            <div v-else class="sf-head flex items-baseline gap-3">
+            <FeedHeadRow v-if="$slots.headline" :level="headingLevel"><slot name="headline" :node="item" /></FeedHeadRow>
+            <FeedHeadRow v-else :level="headingLevel">
                 <FeedHeadline
                     :template="item.headline_template"
                     :headline="item.headline"
@@ -197,7 +201,7 @@ const hiddenBeyondChildren = computed(
                     :verb="item.verb"
                     aggregate
                 />
-            </div>
+            </FeedHeadRow>
             <FeedMeta
                 :node="item"
                 :templates="[item.headline_template]"

@@ -3,7 +3,7 @@ import { computed, inject, toRef } from 'vue';
 import type { Ref } from 'vue';
 import { imageOf } from './body';
 import { formsIn, resolve } from './body';
-import { FEED_BODIES } from './keys';
+import { FEED_BODIES, FEED_HEADING_LEVEL } from './keys';
 import { bodyFrame, iconOf, isMediaObject } from '../shared/body';
 import ImageBody from './body/Image.vue';
 import EntityAvatar from './EntityAvatar.vue';
@@ -41,6 +41,7 @@ const props = withDefaults(
 );
 
 const bodies = inject(FEED_BODIES, {});
+const headingLevel = inject(FEED_HEADING_LEVEL, null);
 
 const time = useRelativeTime(toRef(() => props.item.published_at));
 
@@ -221,8 +222,8 @@ const slots = computed(() =>
                 dense ? 'sf-body--dense' : '',
             ]"
         >
-            <FeedHeadRow v-if="$slots.headline"><slot name="headline" :node="item" /></FeedHeadRow>
-            <div v-else class="sf-head flex items-baseline gap-3">
+            <FeedHeadRow v-if="$slots.headline" :level="headingLevel"><slot name="headline" :node="item" /></FeedHeadRow>
+            <FeedHeadRow v-else :level="headingLevel">
                 <FeedHeadline
                     :template="reading.template"
                     :headline="reading.headline"
@@ -240,7 +241,7 @@ const slots = computed(() =>
                     }"
                     :verb="item.verb"
                 />
-            </div>
+            </FeedHeadRow>
             <FeedMeta :node="item" :templates="[reading.template]">
                 <template v-if="$slots.time">
                     <slot name="time" :node="item" :label="time.label.value" />

@@ -9,6 +9,10 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ## Unreleased
 
+### Added
+
+- Row headlines can be headings, in Blade, Vue and React, so screen-reader users can jump between groups and entries. Opt in with a level from 1 to 6: Blade's `heading-level` on `<x-storyfeed::feed>` (and `item`, `group` and `activity`), Vue's `FEED_HEADING_LEVEL` provide key and React's `FEED_HEADING_LEVEL` on `FeedProvider`. A group's headline becomes that heading and its members one level below, never past `h6`; an ungrouped entry takes the level itself. The head row looks the same. Unset, or out of range, headlines stay plain text, so nothing changes for existing hosts.
+
 ### Fixed
 
 - A group strip's name tiles wrap between words instead of hyphenating, in Blade, Vue and React. The tiles set `hyphens: auto`, so at a phone's width a title broke mid-word with a hyphen ("Annual engage-ment, fir…"), and the space it took could hide the words that told two records with the same opening apart. A tile now wraps its label at spaces, and one with room for a fourth line (3.9rem inside, which a 390px phone gives it) uses it before truncating with an ellipsis, so both "Annual engagement, first quarter" and "…, second quarter" show in full there. Narrower tiles keep three lines. Only a single word too wide for the tile still breaks, without a hyphen.
@@ -17,8 +21,8 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ### Copied files changed
 
-- Vue: `FeedItem.vue`, `FeedMedia.vue`, `FeedMediaStrip.vue`
-- React: `FeedItem.tsx`, `FeedMedia.tsx`, `FeedMediaStrip.tsx`
+- Vue: `FeedGroup.vue`, `FeedItem.vue`, `FeedMedia.vue`, `FeedMediaStrip.vue`, `keys.ts`, `slots.ts`
+- React: `FeedGroup.tsx`, `FeedItem.tsx`, `FeedMedia.tsx`, `FeedMediaStrip.tsx`, `context.tsx`
 
 ## v0.21.1 - 2026-12-22
 
