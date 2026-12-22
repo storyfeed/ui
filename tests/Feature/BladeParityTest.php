@@ -249,6 +249,16 @@ function strip_tiles(string $html): ?array
     ];
 }
 
+it('wraps a name tile between words, never with automatic hyphens', function () {
+    // Ops at 390px: "Annual engage-ment, fir…" hid what told two same-titled documents apart.
+    $doc = fn (string $id, ?string $url) => ['type' => 'document', 'id' => $id, 'label' => "Annual engagement, {$id} quarter", 'url' => $url, 'media' => null];
+    $item = ['kind' => 'group', 'headline' => 'Updates', 'count' => 2, 'children' => array_map(fn ($object) => ['kind' => 'activity', 'headline' => 'Member', 'object' => $object], [$doc('first', '/docs/1'), $doc('second', null)])];
+    preg_match_all('/class="(sf-media-strip__name [^"]*)"><span class="([^"]+)">/', Blade::render('<x-storyfeed::group :group="$item" />', compact('item')), $tiles);
+    // Three lines, or four when the tile has room for them; a long word breaks only when it alone is too wide.
+    expect($tiles[1])->toHaveCount(2)->each->toContain('@container')
+        ->and($tiles[2])->each->toContain('line-clamp-3', '@min-[3.9rem]:line-clamp-4', 'break-words')->not->toContain('hyphens');
+});
+
 it('draws a group strip previewing what its members\' rows show: a picture they draw, else a name tile (ui#47)', function () {
     $photo = fn (int $n) => ['type' => 'photo', 'id' => (string) $n, 'label' => "IMG_{$n}.jpg", 'url' => "/photos/{$n}", 'body' => [['$body' => 'Storyfeed/Body/Image', 'image' => 'preview']], 'media' => ['preview' => ['src' => "/p{$n}.jpg", 'width' => 192, 'height' => 144]]];
     $ana = ['type' => 'person', 'id' => 'ana', 'label' => 'Ana Silva', 'url' => '/people/ana', 'media' => ['icon' => ['src' => '/ana.jpg']]];

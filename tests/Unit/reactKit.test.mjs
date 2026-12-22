@@ -535,6 +535,21 @@ const stripTiles = (html) => {
         .map((m) => m[1] ?? (m[2] !== undefined ? `tile:${m[2].trim()}` : m[3] !== undefined ? `name:${m[3].trim()}` : `+${m[4]}`));
     return { tiles, hrefs: [...section.matchAll(/href="([^"]+)"/g)].map((m) => m[1]) };
 };
+test('a name tile wraps between words, never with automatic hyphens', () => {
+    // Ops at 390px: "Annual engage-ment, fir…" hid what told two same-titled documents apart.
+    const doc = (id, url) => ({ type: 'document', id, label: `Annual engagement, ${id} quarter`, url, media: null });
+    const html = raw('FeedGroup', { item: { ...group, count: 2, children: [doc('first', '/docs/1'), doc('second', null)].map((object, n) => stripMember(n, object)), children_truncated: false, sample: { actors: group.sample.actors } } });
+    const tiles = [...html.matchAll(/class="(sf-media-strip__name [^"]*)"><span class="([^"]+)">/g)];
+    assert.equal(tiles.length, 2);
+    // Three lines, or four when the tile has room for them; a long word breaks only when it alone is too wide.
+    for (const [, tile, label] of tiles) {
+        assert.match(tile, /(^| )@container( |$)/);
+        assert.match(label, /(^| )line-clamp-3( |$)/);
+        assert.match(label, /(^| )@min-\[3\.9rem\]:line-clamp-4( |$)/);
+        assert.match(label, /(^| )break-words( |$)/);
+        assert.doesNotMatch(label, /hyphens/);
+    }
+});
 test('a group strip previews what its members\' rows show: a picture they draw, else a name tile (ui#47)', () => {
     const draw = (objects, count = objects.length) => stripTiles(raw('FeedGroup', { item: { ...group, count, children: objects.map((object, n) => stripMember(n, object)), children_truncated: false, sample: { actors: group.sample.actors } } }));
     // A picture only from an Image body the row draws; a declared icon alone is a name tile. Past four tiles, three and "+N" from the count.
