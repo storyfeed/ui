@@ -9,9 +9,16 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ## Unreleased
 
+## v0.21.1 - 2026-12-22
+
 ### Fixed
 
 - A group keeps the latest `collapsed` request while a morph is pending, in Vue and React. A host that opened a group and closed it again before the view transition's update ran left it open, because the close was compared with what still showed and dropped. Each morph now applies the latest request when it runs, so the last one wins, and a reader's toggle starts from it too. (#168)
+
+### Copied files changed
+
+- Vue: `FeedGroup.vue`
+- React: `FeedGroup.tsx`
 
 ## v0.21.0 - 2026-12-18
 
