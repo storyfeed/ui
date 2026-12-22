@@ -9,6 +9,8 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ## Unreleased
 
+## v0.22.0 - 2026-12-22
+
 ### Added
 
 - Row headlines can be headings, in Blade, Vue and React, so screen-reader users can jump between groups and entries. Opt in with a level from 1 to 6: Blade's `heading-level` on `<x-storyfeed::feed>` (and `item`, `group` and `activity`), Vue's `FEED_HEADING_LEVEL` provide key and React's `FEED_HEADING_LEVEL` on `FeedProvider`. A group's headline becomes that heading and its members one level below, never past `h6`; an ungrouped entry takes the level itself. The head row looks the same. Unset, or out of range, headlines stay plain text, so nothing changes for existing hosts.
