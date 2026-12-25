@@ -9,6 +9,16 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ## Unreleased
 
+## v0.22.1 - 2026-12-25
+
+### Added
+
+- `resources/adoption/surfaces.json` declares the kits' Markdown and sanitiser npm libraries, so app adoption audits stop reporting the kit's Markdown as hand-rolled.
+
+### Copied files changed
+
+- None.
+
 ## v0.22.0 - 2026-12-22
 
 ### Added
