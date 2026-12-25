@@ -1,0 +1,12 @@
+{
+    "format": 1,
+    "package": { "composer": "storyfeed/ui" },
+    "features": {
+        "core": {
+            "npm": ["micromark", "micromark-extension-gfm", "micromark-extension-gfm-*", "sanitize-html", "@tailwindcss/typography"]
+        }
+    },
+    "facts": [],
+    "surfaces": [],
+    "nonSurfaces": []
+}
