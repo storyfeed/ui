@@ -535,6 +535,21 @@ const stripTiles = (html) => {
         .map((m) => m[1] ?? (m[2] !== undefined ? `tile:${m[2].trim()}` : m[3] !== undefined ? `name:${m[3].trim()}` : `+${m[4]}`));
     return { tiles, hrefs: [...section.matchAll(/href="([^"]+)"/g)].map((m) => m[1]) };
 };
+test('a name tile wraps between words, never with automatic hyphens', () => {
+    // Ops at 390px: "Annual engage-ment, fir…" hid what told two same-titled documents apart.
+    const doc = (id, url) => ({ type: 'document', id, label: `Annual engagement, ${id} quarter`, url, media: null });
+    const html = raw('FeedGroup', { item: { ...group, count: 2, children: [doc('first', '/docs/1'), doc('second', null)].map((object, n) => stripMember(n, object)), children_truncated: false, sample: { actors: group.sample.actors } } });
+    const tiles = [...html.matchAll(/class="(sf-media-strip__name [^"]*)"><span class="([^"]+)">/g)];
+    assert.equal(tiles.length, 2);
+    // Three lines, or four when the tile has room for them; a long word breaks only when it alone is too wide.
+    for (const [, tile, label] of tiles) {
+        assert.match(tile, /(^| )@container( |$)/);
+        assert.match(label, /(^| )line-clamp-3( |$)/);
+        assert.match(label, /(^| )@min-\[3\.9rem\]:line-clamp-4( |$)/);
+        assert.match(label, /(^| )break-words( |$)/);
+        assert.doesNotMatch(label, /hyphens/);
+    }
+});
 test('a group strip previews what its members\' rows show: a picture they draw, else a name tile (ui#47)', () => {
     const draw = (objects, count = objects.length) => stripTiles(raw('FeedGroup', { item: { ...group, count, children: objects.map((object, n) => stripMember(n, object)), children_truncated: false, sample: { actors: group.sample.actors } } }));
     // A picture only from an Image body the row draws; a declared icon alone is a name tile. Past four tiles, three and "+N" from the count.
@@ -1072,6 +1087,24 @@ test("a stored or custom-slot Image stands for its entity in a group's strip", (
     assert.match(html, /src="\/chart\.svg"/);
 });
 
+test('names a picture link from its entity label when the image has no alt, and rings every media link on hover', () => {
+    const photo = (n, image = {}) => ({ ...stripPhoto(n), body: [{ $body: 'Storyfeed/Body/Image', image: 'preview', ...image }] });
+    const strip = raw('FeedGroup', { item: { ...group, count: 3, children: [photo(1), photo(2, { alt: 'A sunset' }), stripBen].map((object, n) => stripMember(n, object)), children_truncated: false, sample: { actors: group.sample.actors } } }).replace(/<!--.*?-->/g, '').split(/(?<!data-)sf-children/)[0];
+    const link = (href) => strip.match(new RegExp(`<a[^>]*href="${href}"[^>]*>.*?</a>`, 's'))?.[0] ?? '';
+    // An image without alt text is named by its entity; one with alt text keeps it as the name.
+    assert.match(link('/photos/1'), /alt=""[^>]*\/?><span class="sr-only">IMG_1\.jpg<\/span>/);
+    assert.match(link('/photos/1'), /hover:ring-2/);
+    assert.match(link('/photos/2'), /alt="A sunset"/);
+    assert.doesNotMatch(link('/photos/2'), /sr-only/);
+    assert.match(link('/photos/2'), /hover:ring-2/);
+    assert.match(link('/people/ben'), /hover:ring-2/);
+    // A row's beside-thumbnail links to its object, named the same way.
+    const mug = { type: 'product', id: 'mug', label: 'Blue mug', url: '/products/mug', body: [{ $body: 'Storyfeed/Body/Image', image: 'icon' }], media: { icon: { src: '/mug.svg' } } };
+    assert.match(raw('FeedItem', { item: { ...activity, object: mug } }).replace(/<!--.*?-->/g, ''), /<a[^>]*href="\/products\/mug"[^>]*hover:ring-2[^>]*><img[^>]+alt=""[^>]*\/?><span class="sr-only">Blue mug<\/span><\/a>/);
+    // An unlinked picture is not a control: no name and no hover ring.
+    assert.doesNotMatch(raw('FeedMedia', { image: { src: '/p1.jpg', alt: '' }, label: 'IMG_1.jpg' }), /sr-only|hover:ring/);
+});
+
 test('expanding a group hides its strip and keeps its rail faces in place (ui#47)', () => {
     const item = { ...group, count: 2, headline_template: null, children: [stripMember(1, stripPhoto(1)), stripMember(2, stripPhoto(2))], sample: { actors: [person('A'), person('B')] } };
     for (const interactive of [true, false]) {
@@ -1416,6 +1449,25 @@ test('FEED_IMAGE_LOADING makes Image bodies eager in rows and group members; laz
     const eager = draw({ FEED_IMAGE_LOADING: 'eager' });
     assert.equal(eager.match(/<img[^>]*src="\/fair\.jpg"[^>]*loading="eager"/g)?.length, 2, 'both load eagerly when the host asks');
     assert.doesNotMatch(eager, /loading="lazy"/);
+});
+
+test('FEED_HEADING_LEVEL draws row headlines as headings: groups at the level, their members one below', async () => {
+    const member = (id) => ({ ...activity, id, headline_template: null, headline: `Member ${id}` });
+    const items = [
+        { kind: 'group', id: 'g', verb: null, published_at: null, headline_template: null, headline: 'Launch week', count: 2, expanded: true, sample: {}, distinct: {}, children: [member('a'), member('b')] },
+        { ...activity, id: 'c', headline_template: null, headline: 'Standalone entry' },
+    ];
+    const heads = (html) => [...html.matchAll(/<(\w+) class="(sf-head[^"]*)"[^>]*>.*?(Launch week|Member \w|Standalone entry)/gs)].map((m) => `${m[1]}:${m[3]}`);
+    const draw = async (level) => renderToString(h(kit.FeedProvider, level === null ? {} : { FEED_HEADING_LEVEL: level }, h(kit.FeedStream, { items, grouped: false })));
+    const level3 = await draw(3);
+    assert.deepEqual(heads(level3), ['h3:Launch week', 'h4:Member a', 'h4:Member b', 'h3:Standalone entry']);
+    assert.match(level3, /<h3 class="sf-head m-0 flex items-baseline gap-3 \[font:inherit\]">/);
+    // Members never go past h6.
+    assert.deepEqual(heads(await draw(6)), ['h6:Launch week', 'h6:Member a', 'h6:Member b', 'h6:Standalone entry']);
+    // Off by default, and out of range is off too: the head row stays a div.
+    const plain = ['div:Launch week', 'div:Member a', 'div:Member b', 'div:Standalone entry'];
+    assert.deepEqual(heads(await draw(null)), plain);
+    assert.deepEqual(heads(await draw(7)), plain);
 });
 
 const posted = {

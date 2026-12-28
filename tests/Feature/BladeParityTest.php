@@ -249,6 +249,16 @@ function strip_tiles(string $html): ?array
     ];
 }
 
+it('wraps a name tile between words, never with automatic hyphens', function () {
+    // Ops at 390px: "Annual engage-ment, fir…" hid what told two same-titled documents apart.
+    $doc = fn (string $id, ?string $url) => ['type' => 'document', 'id' => $id, 'label' => "Annual engagement, {$id} quarter", 'url' => $url, 'media' => null];
+    $item = ['kind' => 'group', 'headline' => 'Updates', 'count' => 2, 'children' => array_map(fn ($object) => ['kind' => 'activity', 'headline' => 'Member', 'object' => $object], [$doc('first', '/docs/1'), $doc('second', null)])];
+    preg_match_all('/class="(sf-media-strip__name [^"]*)"><span class="([^"]+)">/', Blade::render('<x-storyfeed::group :group="$item" />', compact('item')), $tiles);
+    // Three lines, or four when the tile has room for them; a long word breaks only when it alone is too wide.
+    expect($tiles[1])->toHaveCount(2)->each->toContain('@container')
+        ->and($tiles[2])->each->toContain('line-clamp-3', '@min-[3.9rem]:line-clamp-4', 'break-words')->not->toContain('hyphens');
+});
+
 it('draws a group strip previewing what its members\' rows show: a picture they draw, else a name tile (ui#47)', function () {
     $photo = fn (int $n) => ['type' => 'photo', 'id' => (string) $n, 'label' => "IMG_{$n}.jpg", 'url' => "/photos/{$n}", 'body' => [['$body' => 'Storyfeed/Body/Image', 'image' => 'preview']], 'media' => ['preview' => ['src' => "/p{$n}.jpg", 'width' => 192, 'height' => 144]]];
     $ana = ['type' => 'person', 'id' => 'ana', 'label' => 'Ana Silva', 'url' => '/people/ana', 'media' => ['icon' => ['src' => '/ana.jpg']]];
@@ -389,7 +399,7 @@ it('draws an Image body naming the icon slot as the linked thumbnail and lets th
         return '<button class="'.e($classes).'">Lightbox</button>';
     };
     expect(Blade::render($template, compact('item', 'renderers')))->toContain('Lightbox', 'size-10!')->not->toContain('<img');
-    expect($received)->toBe(['image' => [...$icon, 'alt' => 'Dal'], 'href' => '/dishes/7', 'attributes' => ['target' => '_blank', 'data-route' => 'dish']]);
+    expect($received)->toBe(['image' => [...$icon, 'alt' => 'Dal'], 'href' => '/dishes/7', 'attributes' => ['target' => '_blank', 'data-route' => 'dish'], 'label' => null]);
     $item['object']['url'] = null;
     expect(Blade::render($template, compact('item', 'renderers')))->toContain('Lightbox');
     expect($received['href'])->toBeNull()->and($received['attributes'])->toBe([]);
@@ -719,4 +729,47 @@ it('meets the Refactoring UI fixes: lifted wells, on-scale name tiles, edged dar
     expect($strip)->toContain('sf-media-strip__name', 'rounded-lg bg-muted', 'text-xs')->not->toContain('text-[length:--spacing(2.75)]');
     $item = ['kind' => 'activity', 'headline' => 'Posted', 'actor' => ['type' => 'user', 'id' => 'ada', 'label' => 'Ada']];
     expect(Blade::render('<x-storyfeed::item :item="$item" rail="actor" />', compact('item')))->toContain('ring-background dark:inset-ring dark:inset-ring-white/20');
+});
+
+it('names a picture link from its entity label when the image has no alt, and rings every media link on hover', function () {
+    $photo = fn (int $n, array $image = []) => ['type' => 'photo', 'id' => (string) $n, 'label' => "IMG_{$n}.jpg", 'url' => "/photos/{$n}", 'body' => [['$body' => 'Storyfeed/Body/Image', 'image' => 'preview', ...$image]], 'media' => ['preview' => ['src' => "/p{$n}.jpg", 'width' => 192, 'height' => 144]]];
+    $ben = ['type' => 'person', 'id' => 'ben', 'label' => 'Ben Okafor', 'url' => '/people/ben'];
+    $item = ['kind' => 'group', 'headline' => 'Updates', 'count' => 3, 'children' => array_map(fn ($object) => ['kind' => 'activity', 'headline' => 'Member', 'object' => $object], [$photo(1), $photo(2, ['alt' => 'A sunset']), $ben])];
+    $strip = explode('sf-children', Blade::render('<x-storyfeed::group :group="$item" />', compact('item')))[0];
+    $link = fn (string $href) => preg_match('/<a href="'.preg_quote($href, '/').'"[^>]*>.*?<\/a>/s', $strip, $m) ? $m[0] : '';
+
+    // An image without alt text is named by its entity; one with alt text keeps it as the name.
+    expect($link('/photos/1'))->toContain('alt=""', '<span class="sr-only">IMG_1.jpg</span>', 'hover:ring-2')
+        ->and($link('/photos/2'))->toContain('alt="A sunset"', 'hover:ring-2')->not->toContain('sr-only')
+        ->and($link('/people/ben'))->toContain('hover:ring-2');
+
+    // A row's beside-thumbnail links to its object, named the same way.
+    $mug = ['kind' => 'activity', 'headline' => 'Ada added a mug', 'object' => ['type' => 'product', 'id' => 'mug', 'label' => 'Blue mug', 'url' => '/products/mug', 'body' => [['$body' => 'Storyfeed/Body/Image', 'image' => 'icon']], 'media' => ['icon' => ['src' => '/mug.svg']]]];
+    expect(Blade::render('<x-storyfeed::item :item="$item" />', ['item' => $mug]))->toMatch('/<a href="\/products\/mug"[^>]*hover:ring-2[^>]*><img[^>]+alt=""[^>]*><span class="sr-only">Blue mug<\/span><\/a>/');
+
+    // An unlinked picture is not a control: no name and no hover ring.
+    $image = ['src' => '/p1.jpg', 'alt' => ''];
+    expect(Blade::render('<x-storyfeed::media :image="$image" label="IMG_1.jpg" />', compact('image')))->not->toContain('sr-only', 'hover:ring');
+});
+
+it('draws row headlines as headings at an opt-in level: groups at it, their members one below', function () {
+    $member = fn (string $id) => ['kind' => 'activity', 'id' => $id, 'headline' => "Member {$id}", 'published_at' => '2026-09-25T11:00:00Z'];
+    $items = [
+        ['kind' => 'group', 'id' => 'g', 'headline' => 'Launch week', 'count' => 2, 'published_at' => '2026-09-25T12:00:00Z', 'children' => [$member('a'), $member('b')]],
+        ['kind' => 'activity', 'id' => 'c', 'headline' => 'Standalone entry', 'published_at' => '2026-09-25T10:00:00Z'],
+    ];
+    $heads = function (string $html) {
+        preg_match_all('/<(\w+) class="sf-head[^"]*"[^>]*>.*?(Launch week|Member \w|Standalone entry)/s', $html, $m, PREG_SET_ORDER);
+
+        return array_map(fn ($row) => $row[1].':'.$row[2], $m);
+    };
+
+    expect($heads(Blade::render('<x-storyfeed::feed :items="$items" heading-level="3" />', compact('items'))))
+        ->toBe(['h3:Launch week', 'h4:Member a', 'h4:Member b', 'h3:Standalone entry'])
+        ->and(Blade::render('<x-storyfeed::feed :items="$items" heading-level="3" />', compact('items')))->toContain('<h3 class="sf-head m-0 flex items-baseline gap-3 [font:inherit]">')
+        // Members never go past h6.
+        ->and($heads(Blade::render('<x-storyfeed::feed :items="$items" :heading-level="6" />', compact('items'))))->toBe(['h6:Launch week', 'h6:Member a', 'h6:Member b', 'h6:Standalone entry'])
+        // Off by default, and out of range is off too: the head row stays a div.
+        ->and($heads(Blade::render('<x-storyfeed::feed :items="$items" />', compact('items'))))->toBe(['div:Launch week', 'div:Member a', 'div:Member b', 'div:Standalone entry'])
+        ->and($heads(Blade::render('<x-storyfeed::feed :items="$items" heading-level="7" />', compact('items'))))->toBe(['div:Launch week', 'div:Member a', 'div:Member b', 'div:Standalone entry']);
 });

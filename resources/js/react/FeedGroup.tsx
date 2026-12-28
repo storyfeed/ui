@@ -3,13 +3,14 @@ import { flushSync } from 'react-dom';
 import type { GroupNode } from '../shared/types';
 import { actorStrip } from '../shared/actors';
 import { strip as stripOf } from '../shared/strip';
-import FeedItem, { FeedHeadRow, useNodeTime } from './FeedItem';
+import FeedItem, { FeedHeadRow, headingLevel as validLevel, useNodeTime } from './FeedItem';
 import type { NodeProps } from './FeedItem';
 import FeedHeadline from './FeedHeadline';
 import FeedMeta from './FeedMeta';
 import FeedActorStrip from './FeedActorStrip';
 import FeedMediaStrip from './FeedMediaStrip';
 import Rail from './Rail';
+import { FeedProvider, useFeedOptions } from './context';
 import { MORPH_CLASSES, morph } from '../shared/motion';
 export default function FeedGroup({
     item,
@@ -26,6 +27,7 @@ export default function FeedGroup({
     headline,
 }: NodeProps & { item: GroupNode }) {
     const timestamp = useNodeTime(item, time);
+    const headingLevel = validLevel(useFeedOptions().FEED_HEADING_LEVEL);
     const faces = (item.sample.actors ?? []).slice(0, 2);
     const open =
         item.expanded ||
@@ -39,7 +41,14 @@ export default function FeedGroup({
     // Every toggle morphs: the strip's tiles fly into the member rows (ui#30).
     // The summary's own toggle is cancelled so the change lands inside the transition.
     const row = useRef<HTMLDivElement>(null);
-    const toggleOpen = () => morph(row.current, () => flushSync(() => setOpen((value) => !value)));
+    // What the latest request shows, ahead of a morph still pending: each morph
+    // applies it when it runs, so the last request wins.
+    const wanted = useRef(open);
+    const morphToWanted = () => morph(row.current, () => flushSync(() => setOpen(wanted.current)));
+    const toggleOpen = () => {
+        wanted.current = !wanted.current;
+        morphToWanted();
+    };
     // The group follows each later change to what the host and the payload ask
     // for, with the same morph. A reader's toggle stands until the host asks
     // again; a request for what already shows does nothing.
@@ -47,9 +56,10 @@ export default function FeedGroup({
     useEffect(() => {
         if (requested.current === open) return;
         requested.current = open;
-        if (open === isOpen) return;
+        if (open === wanted.current) return;
+        wanted.current = open;
         // A microtask, so flushSync runs outside React's commit and the change lands inside the transition.
-        queueMicrotask(() => morph(row.current, () => flushSync(() => setOpen(open))));
+        queueMicrotask(morphToWanted);
     }, [open]);
     const onSummaryClick = (event: MouseEvent<HTMLElement>) => {
         event.preventDefault();
@@ -99,7 +109,7 @@ export default function FeedGroup({
                 {headline ? (
                     <FeedHeadRow>{headline({ node: item })}</FeedHeadRow>
                 ) : (
-                    <div className="sf-head flex items-baseline gap-3">
+                    <FeedHeadRow>
                         <FeedHeadline
                             template={item.headline_template}
                             headline={item.headline}
@@ -111,7 +121,7 @@ export default function FeedGroup({
                             verb={item.verb}
                             aggregate
                         />
-                    </div>
+                    </FeedHeadRow>
                 )}
                 <FeedMeta node={item} templates={[item.headline_template]}>
                     {timestamp}
@@ -127,7 +137,12 @@ export default function FeedGroup({
                                 ? 'group/disclosure sf-disclosure print:[&::details-content]:block print:[&::details-content]:[content-visibility:visible]'
                                 : undefined
                         }
-                        {...(togglable ? { open: isOpen, onToggle: (event: SyntheticEvent<HTMLElement>) => setOpen((event.currentTarget as HTMLDetailsElement).open) } : {})}
+                        {...(togglable ? { open: isOpen, onToggle: (event: SyntheticEvent<HTMLElement>) => {
+                            const shown = (event.currentTarget as HTMLDetailsElement).open;
+                            // The browser opened it itself (find in page): the next toggle starts from there.
+                            if (shown !== isOpen) wanted.current = shown;
+                            setOpen(shown);
+                        } } : {})}
                     >
                         {togglable && (
                             <summary onClick={onSummaryClick} data-sf-toggle="" className="sf-toggle mt-1 inline-flex min-h-6 items-center cursor-pointer list-none rounded-sm border-0 bg-transparent p-0 text-sm leading-[1.6] font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden print:hidden">
@@ -146,6 +161,8 @@ export default function FeedGroup({
                                     : ''
                             }`}
                         >
+                            {/* Opt-in headings: the members sit one level below this group's headline. */}
+                            <FeedProvider FEED_HEADING_LEVEL={headingLevel ? Math.min(headingLevel + 1, 6) : null}>
                             {item.children.map((child, i) => (
                                 <FeedItem
                                     key={child.id}
@@ -164,6 +181,7 @@ export default function FeedGroup({
                                     headline={headline}
                                 />
                             ))}
+                            </FeedProvider>
                             {hidden > 0 && (
                                 <p className="sf-overflow pl-[calc(var(--sf-gutter-v)+var(--sf-gap-v))] text-sm leading-[1.6] text-muted-foreground">
                                     …and {hidden} more not shown

@@ -1,4 +1,4 @@
-@props(['imageSize' => null, 'imageLoading' => 'lazy', 'page' => null, 'items' => null, 'nextCursor' => null, 'cursorName' => 'cursor', 'grouped' => true, 'rail' => null, 'childRail' => null, 'dividers' => [], 'dividerStyle' => 'branch', 'interactive' => true, 'collapsed' => null, 'mediaObjects' => true, 'timezone' => null, 'year' => 'auto', 'renderers' => [], 'viewer' => null])
+@props(['imageSize' => null, 'imageLoading' => 'lazy', 'page' => null, 'items' => null, 'nextCursor' => null, 'cursorName' => 'cursor', 'grouped' => true, 'rail' => null, 'childRail' => null, 'dividers' => [], 'dividerStyle' => 'branch', 'interactive' => true, 'collapsed' => null, 'mediaObjects' => true, 'timezone' => null, 'year' => 'auto', 'renderers' => [], 'viewer' => null, 'headingLevel' => null])
 @php
     // Any page core reads: a FeedPage (core <=0.18), a collection or paginator (storyfeed/storyfeed#95), or its JSON.
     $read = \Storyfeed\Ui\Support\Page::read($page);
@@ -35,7 +35,7 @@
 @if (isset($dividers[$item->id()]))
                     <x-storyfeed::divider :label="$dividers[$item->id()]" :divider-style="$dividerStyle" />
 @endif
-                <x-storyfeed::item :item="$item" :last="$loop->last && $cursor === null" :rail="$rail" :child-rail="$childRail" :interactive="$interactive" :collapsed="$collapsed" :media-objects="$mediaObjects" :timezone="$timezone" :year="$year" :renderers="$renderers" />
+                <x-storyfeed::item :item="$item" :last="$loop->last && $cursor === null" :rail="$rail" :child-rail="$childRail" :interactive="$interactive" :collapsed="$collapsed" :media-objects="$mediaObjects" :timezone="$timezone" :year="$year" :renderers="$renderers" :heading-level="$headingLevel" />
                 </div>
 @endforeach
         </div>

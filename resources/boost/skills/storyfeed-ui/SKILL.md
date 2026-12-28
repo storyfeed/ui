@@ -190,6 +190,7 @@ Vue provides these keys from `@/components/storyfeed/keys` (`app.provide()` or `
 | `FEED_MEDIA_OBJECT_PLACEMENT` | `'beside'` (default), `'below'` or `'figure'` (no card; full-width picture under the subject, unclamped text); Blade's MediaObject takes `image-placement` |
 | `FEED_FILE_APPEARANCE` | `'text'` (default) or `'chip'` (bordered chip with a file icon); Blade's FileAttachment takes `appearance` |
 | `FEED_IMAGE_LOADING` | `'lazy'` (default) or `'eager'` for Image bodies, for a host that clips its feed (a slide, a carousel); Blade's feed and body take `image-loading` |
+| `FEED_HEADING_LEVEL` | `1` to `6`: row headlines become headings, a group's at that level and its members one below (capped at `h6`); unset (default) keeps them plain; Blade's feed takes `heading-level` |
 | `FEED_HEADLINE_TEXT` (React: `headlineText`) | `(text) => VNodeChild` (React: `ReactNode`) drawing headline text; see below |
 
 ```ts

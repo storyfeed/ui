@@ -1,5 +1,8 @@
-@props(['group', 'last' => false, 'rail' => null, 'childRail' => null, 'interactive' => true, 'collapsed' => null, 'mediaObjects' => true, 'timezone' => null, 'year' => 'auto', 'renderers' => [], 'removed' => null, 'mediaTiles' => null, 'mediaOverflow' => 0])
+@props(['group', 'last' => false, 'rail' => null, 'childRail' => null, 'interactive' => true, 'collapsed' => null, 'mediaObjects' => true, 'timezone' => null, 'year' => 'auto', 'renderers' => [], 'removed' => null, 'mediaTiles' => null, 'mediaOverflow' => 0, 'headingLevel' => null])
 @php
+    // Opt-in headings (1 to 6): the head row is that heading, so screen-reader users can jump between rows. Members sit one level below.
+    $headingLevel = filter_var($headingLevel, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 6]]) ?: null;
+    $headTag = $headingLevel ? 'h'.$headingLevel : 'div';
     $group = \Storyfeed\Support\FeedItem::of($group);
     $removed ??= isset($renderers['removed']) ? $renderers['removed']($group) : null;
     // An app's own marker and headline: a slot on this row, else the feed's renderer. Null keeps the kit's.
@@ -29,10 +32,8 @@
 <article data-sf-row {{ $attributes->class(["[&[data-sf-morph]_[data-sf-vt='0']]:[view-transition-name:sf-vt-0] [&[data-sf-morph]_[data-sf-vt='1']]:[view-transition-name:sf-vt-1] [&[data-sf-morph]_[data-sf-vt='2']]:[view-transition-name:sf-vt-2] [&[data-sf-morph]_[data-sf-vt='3']]:[view-transition-name:sf-vt-3] sf-row relative flex items-start gap-(--sf-gap-v) [--spacing:calc(var(--sf-font-size,1rem)/4)] [--text-xs:calc(var(--sf-font-size,1rem)*0.75)] [--text-sm:calc(var(--sf-font-size,1rem)*0.875)] [--text-base:var(--sf-font-size,1rem)] [--sf-gutter-v:var(--sf-gutter,--spacing(8))] [--sf-gap-v:var(--sf-gap,--spacing(3))] [--sf-disc-v:var(--sf-disc,--spacing(8))] [--sf-badge-v:var(--sf-badge,--spacing(3.5))] [--sf-badge-face-v:var(--sf-badge-face,--spacing(4.5))] text-base leading-[1.6]", '[&:not(:has(>.sf-body>.sf-disclosure[open]))>.sf-rail>[aria-hidden]:last-child]:hidden' => $last && $interactive]) }}>
     <x-storyfeed::rail :item="$group" :rail="$rail" :last="$last && ! $interactive && ! $open" :renderers="$renderers" :marker="$marker" />
     <div data-sf-body @class(['sf-body min-w-0 flex-1 pt-[var(--sf-body-pt,max(0px,calc((var(--sf-disc-v)-1lh)/2)))] [line-height:var(--sf-body-leading)] [color:var(--sf-body-color)] [&:has(>.sf-disclosure[open])>.sf-media-strip]:hidden [&:has(>.sf-disclosure[open])>.sf-actor-strip]:hidden', 'sf-body--spaced pb-[var(--sf-row-gap,--spacing(5))]' => ! $last || (! $interactive && $open), '[&:has(>.sf-disclosure[open])]:pb-[var(--sf-row-gap,--spacing(5))]' => $last])>
-@if ($head === null)
-        <div class="sf-head flex items-baseline gap-3"><x-storyfeed::headline :headline="$reading" /></div>
-@elseif (trim($head) !== '')
-        <div class="sf-head flex items-baseline gap-3">{!! $head !!}</div>
+@if ($head === null || trim($head) !== '')
+        <{{ $headTag }} class="{{ $headTag === 'div' ? 'sf-head flex items-baseline gap-3' : 'sf-head m-0 flex items-baseline gap-3 [font:inherit]' }}">@if ($head === null)<x-storyfeed::headline :headline="$reading" />@else{!! $head !!}@endif</{{ $headTag }}>
 @endif
         <x-storyfeed::meta :item="$group" :headline="$reading" :timezone="$timezone" :year="$year" :time-renderer="$renderers['time'] ?? null">{{ $time ?? '' }}</x-storyfeed::meta>
 @if ($removed)<p class="sf-removed mt-1 text-sm text-muted-foreground">{{ $removed }}</p>
@@ -55,7 +56,7 @@
             @endif
                 <div id="{{ $membersId }}" data-sf-children @class(['sf-children mt-3', 'hidden print:block' => ! $togglable && ! $open])>
                     @foreach ($children as $child)
-                        <x-storyfeed::activity :activity="$child" dense :media-objects="$mediaObjects" :rail="$childRail ?? $rail" :last="$loop->last && $hidden === 0" :timezone="$timezone" :year="$year" :renderers="$renderers" />
+                        <x-storyfeed::activity :activity="$child" dense :media-objects="$mediaObjects" :rail="$childRail ?? $rail" :last="$loop->last && $hidden === 0" :timezone="$timezone" :year="$year" :renderers="$renderers" :heading-level="$headingLevel ? min($headingLevel + 1, 6) : null" />
                     @endforeach
                     @if ($hidden > 0)
                         <p class="sf-overflow pl-[calc(var(--sf-gutter-v)+var(--sf-gap-v))] text-sm leading-[1.6] text-muted-foreground">{{ __('…and :count more not shown', ['count' => $hidden]) }}</p>

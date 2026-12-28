@@ -31,6 +31,12 @@ export interface FeedOptions {
     FEED_FILE_APPEARANCE?: 'text' | 'chip';
     /** How Image bodies load their picture: `lazy` (default) or `eager`, for a host that clips its feed (a slide, a carousel). */
     FEED_IMAGE_LOADING?: 'lazy' | 'eager';
+    /**
+     * Opt-in heading level (1 to 6) for row headlines: a group's headline is
+     * that heading, and the rows inside a group one level below. Unset,
+     * headlines stay plain text.
+     */
+    FEED_HEADING_LEVEL?: number | null;
     /** Who is reading the feed (ui#75): headlines name that entity "You". */
     FEED_VIEWER?: FeedViewer | null;
 }

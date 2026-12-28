@@ -6,11 +6,12 @@ import { serve, pages } from './host.mjs';
 // Runs axe's list-structure and label-in-name rules over every feed in all three kits: a
 // multi-day feed, a load-more cursor (shown with ?a11y) and a dateless (Steps) feed. Every
 // direct child of role=list must be a listitem, and vice versa, and a control's
-// name must start with its visible text, as the "+N" tile's does (WCAG 2.5.3).
+// name must start with its visible text, as the "+N" tile's does (WCAG 2.5.3), and every link
+// has a name, as a picture tile without alt text does from its entity's label.
 // Run after `npm run workbench`.
 const axe = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const kits = Object.entries(pages);
-const rules = ['aria-required-children', 'aria-required-parent', 'label-content-name-mismatch'];
+const rules = ['aria-required-children', 'aria-required-parent', 'label-content-name-mismatch', 'link-name'];
 const { server, origin } = await serve();
 const browser = await chromium.launch();
 const failures = [];

@@ -112,6 +112,10 @@ invert and code needs a dark surface in both themes.
 - Provide `FEED_IMAGE_LOADING` with `'eager'` to load Image bodies at once
   instead of lazily (`'lazy'`, the default), for a host that clips its feed,
   such as a slide: a lazy picture inside a clipping parent never loads.
+- Provide `FEED_HEADING_LEVEL` with a level from 1 to 6 to draw row headlines
+  as headings, so screen-reader users can jump between rows: a group's headline
+  at that level and its members one below (never past `h6`). They look the
+  same. Unset (the default), headlines stay plain text.
 - Provide `FEED_FILE_APPEARANCE` with `'chip'` to draw FileAttachment bodies
   as a bordered chip with a file icon instead of a muted line (`'text'`, the
   default). `FileAttachment.vue`'s `appearance` prop wins. A MediaObject's own
@@ -207,7 +211,8 @@ a small thumbnail beside the row's other bodies rather than full width. The thum
 excluding `href`, event handlers and invalid names. A missing URL or tombstone
 renders an unlinked image. An app that registers its own Image renderer through
 `FEED_BODIES` draws icon Image bodies in place instead. Provide `FEED_MEDIA` with a component receiving
-`image`, `href`, `linkAttributes` and the kit classes to render media yourself
+`image`, `href`, `linkAttributes`, `label` (the entity's label when a link's image has no alt text,
+else null) and the kit classes to render media yourself
 (for example, a lightbox button). It draws every picture: an Image body's own
 (with `href` null, since a row's picture does not navigate), media objects and
 group tiles.

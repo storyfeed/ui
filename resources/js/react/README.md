@@ -94,6 +94,10 @@ All provider names retain the Vue seams' meaning:
 - `FEED_IMAGE_LOADING`: `'lazy'` (default) or `'eager'` for Image bodies. Use
   `'eager'` when the host clips its feed, such as a slide: a lazy picture
   inside a clipping parent never loads.
+- `FEED_HEADING_LEVEL`: a level from 1 to 6 draws row headlines as headings,
+  so screen-reader users can jump between rows: a group's headline at that
+  level and its members one below (never past `h6`). They look the same.
+  Unset (the default), headlines stay plain text.
 - `FEED_FILE_APPEARANCE`: `'text'` (default, a muted line) or `'chip'` (a
   bordered chip with a file icon) for FileAttachment bodies. The
   `FileAttachment` component's `appearance` prop takes precedence. A
@@ -209,7 +213,8 @@ links to the object's link (`node.object.link.href`, or `url` before core 0.17) 
 except `href`, event handlers and invalid names. Missing URLs and tombstones
 produce unlinked images. An app that registers its own Image renderer through
 `FEED_BODIES` draws icon Image bodies in place instead. `FeedProvider` accepts `FEED_MEDIA`, a component
-receiving `image`, `href`, `linkAttributes` and `className`, for a host media
+receiving `image`, `href`, `linkAttributes`, `label` (the entity's label when a
+link's image has no alt text, else null) and `className`, for a host media
 renderer such as a lightbox. It draws every picture: an Image body's own (with
 `href` null, since a row's picture does not navigate), media objects and group
 tiles.
