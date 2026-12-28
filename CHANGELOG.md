@@ -9,6 +9,14 @@ Paths in each release's "Copied files changed" are relative to the directory `st
 
 ## Unreleased
 
+### Added
+
+- An adoption inventory, `resources/adoption/surfaces.json`, lists the npm packages the kits bring into an app: `@lucide/vue`, `lucide-react`, `micromark` with its GFM extensions, `sanitize-html` and `@tailwindcss/typography`. tey/standards' `standards:adoption` reads it, so an app that installed them for the kits no longer sees them as its own uncovered libraries. Vue, React and react-dom stay the app's own.
+
+### Copied files changed
+
+- None.
+
 ## v0.22.0 - 2026-12-22
 
 ### Added

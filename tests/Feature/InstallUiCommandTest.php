@@ -31,6 +31,27 @@ test('vue command copies every component and supporting file and explains setup'
     }
 });
 
+test('the adoption inventory declares every npm package the kits import', function () {
+    $inventory = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/resources/adoption/surfaces.json'), true, flags: JSON_THROW_ON_ERROR);
+    expect($inventory)->toMatchArray(['format' => 1, 'package' => ['composer' => 'storyfeed/ui'], 'facts' => [], 'surfaces' => [], 'nonSurfaces' => []]);
+    $declared = $inventory['features']['core']['npm'];
+
+    // The host's own framework (Vue, or React with react-dom) is the app's, not something the kits bring.
+    $imported = ['@tailwindcss/typography'];
+    foreach ((new Filesystem)->allFiles(dirname(__DIR__, 2).'/resources/js') as $file) {
+        if (in_array($file->getExtension(), ['ts', 'tsx', 'vue'], true)) {
+            preg_match_all("~(?:\bfrom\s+|\bimport\s*\(?\s*)'((?:@[a-z0-9._-]+/)?[a-z0-9][a-z0-9._-]*)[/']~", $file->getContents(), $matches);
+            array_push($imported, ...$matches[1]);
+        }
+    }
+    $imported = array_values(array_diff(array_unique($imported), ['vue', 'react', 'react-dom']));
+
+    expect($imported)->toContain('lucide-react', '@lucide/vue', 'micromark', 'sanitize-html');
+    foreach ($imported as $package) {
+        expect(array_filter($declared, fn (string $glob): bool => fnmatch($glob, $package)))->not->toBeEmpty("{$package} is imported by a kit but missing from resources/adoption/surfaces.json");
+    }
+});
+
 test('identical copies are skipped', function () {
     $files = new Filesystem;
     Artisan::call('storyfeed:ui', ['kit' => 'vue', '--path' => $this->kitPath]);

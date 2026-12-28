@@ -1,0 +1,22 @@
+{
+    "format": 1,
+    "package": {
+        "composer": "storyfeed/ui"
+    },
+    "features": {
+        "core": {
+            "npm": [
+                "@lucide/vue",
+                "lucide-react",
+                "micromark",
+                "micromark-extension-gfm",
+                "micromark-extension-gfm-*",
+                "sanitize-html",
+                "@tailwindcss/typography"
+            ]
+        }
+    },
+    "facts": [],
+    "surfaces": [],
+    "nonSurfaces": []
+}
