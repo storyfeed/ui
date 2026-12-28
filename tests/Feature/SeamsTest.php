@@ -40,7 +40,8 @@ it('draws each seam as a CSS variable defaulting to the value the kit drew befor
         ->toMatch('/sf-body--spaced pb-\[var\(--sf-row-gap,--spacing\(5\)\)\] sf-body--dense/');
 
     $group = seam_group();
-    expect(Blade::render('<x-storyfeed::group :group="$group" last />', compact('group')))->toContain(':has(>.sf-disclosure[open])]:pb-[var(--sf-row-gap,--spacing(5))]');
+    // Laravel 12.78 and 13.49 escape @class output (`>` as `&gt;`), which a browser reads the same.
+    expect(html_entity_decode(Blade::render('<x-storyfeed::group :group="$group" last />', compact('group'))))->toContain(':has(>.sf-disclosure[open])]:pb-[var(--sf-row-gap,--spacing(5))]');
 
     $dot = Blade::render('<x-storyfeed::feed :items="$items" divider-style="dot" />', compact('items'));
     // A divider's line keeps its own offset; only its width is a seam.
