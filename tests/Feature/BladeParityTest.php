@@ -515,7 +515,8 @@ it('hides a group\'s strip and keeps its rail faces in place when it expands (ui
         'sample' => ['actors' => [['id' => 'ana', 'label' => 'Ana'], ['id' => 'ben', 'label' => 'Ben']]],
         'children' => [['kind' => 'activity', 'headline' => 'Ana uploaded a photo', 'object' => $photo('/one.jpg')], ['kind' => 'activity', 'headline' => 'Ben uploaded a photo', 'object' => $photo('/two.jpg')]]];
     $html = Blade::render('<x-storyfeed::feed :items="[$item]" rail="actor" :interactive="$interactive" :collapsed="false" />', compact('item', 'interactive'));
-    $head = explode('class="sf-children', $html)[0];
+    // Laravel 12.78 and 13.49 escape @class output (`>` as `&gt;`), which a browser reads the same.
+    $head = html_entity_decode(explode('class="sf-children', $html)[0]);
     expect(substr_count($head, 'sf-avatar--pair'))->toBe(2);
     // An open native <details> hides the strip with CSS, so toggling it in the browser shows or hides it; a static open group draws none.
     $interactive
@@ -586,7 +587,7 @@ it('hides a group\'s actor strip when it expands, and every face is a member row
         expect(preg_replace('/\s+/', ' ', $members))->toMatch('/aria-label="'.$face.'"[^>]*class="sf-avatar /');
     }
 
-    $head = explode('class="sf-children', Blade::render('<x-storyfeed::feed :items="[$item]" rail="actor" :interactive="$interactive" :collapsed="false" />', compact('item', 'interactive')))[0];
+    $head = html_entity_decode(explode('class="sf-children', Blade::render('<x-storyfeed::feed :items="[$item]" rail="actor" :interactive="$interactive" :collapsed="false" />', compact('item', 'interactive')))[0]);
     // An open native <details> hides the strip with CSS, so toggling it in the browser shows or hides it; a static open group draws none.
     $interactive
         ? expect($head)->toContain('sf-actor-strip ', '[&:has(>.sf-disclosure[open])>.sf-actor-strip]:hidden')
